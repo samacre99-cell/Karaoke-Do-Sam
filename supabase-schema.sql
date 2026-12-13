@@ -102,3 +102,10 @@ grant select, insert, update, delete on public.favorites to anon, authenticated;
 -- PIN do perfil (opcional): guarda só o hash do PIN de 4 números,
 -- nunca o PIN puro. Rode esta linha uma vez para ativar o PIN.
 alter table public.profiles add column if not exists pin_hash text;
+
+
+-- Salas de festa com código: fila e mural separados por sala.
+-- Sala geral = room_code vazio (null). Rode estas linhas uma vez
+-- para ativar as salas (o site funciona sem elas, tudo na sala geral).
+alter table public.queue_items add column if not exists room_code text;
+alter table public.comments add column if not exists room_code text;

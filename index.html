@@ -86,6 +86,18 @@
 </header>
 <p id="aviso-local" class="aviso-local" hidden>Modo local: os dados ficam salvos só neste aparelho. Configure o Supabase para compartilhar com todo mundo.</p>
 
+<!-- Sala da festa -->
+<div class="barra-sala">
+  <span id="sala-atual-texto">🌎 Você está na sala geral (todo mundo junto)</span>
+  <button id="btn-criar-sala" class="btn" type="button">🎉 Criar sala da festa</button>
+  <form id="form-entrar-sala" class="form-sala">
+    <input id="codigo-sala" type="text" maxlength="4" placeholder="Código" aria-label="Código da sala" autocomplete="off">
+    <button class="btn" type="submit">Entrar na sala</button>
+  </form>
+  <button id="btn-sair-sala" class="btn" type="button" hidden>Sair da sala</button>
+</div>
+<p id="convite-sala" class="convite-sala" hidden></p>
+
 <!-- Tela: escolher perfil -->
 <section id="tela-perfis" class="tela">
   <h2>Quem vai cantar?</h2>
@@ -137,9 +149,10 @@
 
   <div id="aba-musicas" class="conteudo-aba">
     <form id="form-busca" class="busca">
-      <input id="busca-texto" type="search" placeholder="Buscar qualquer música ou artista...">
+      <input id="busca-texto" type="search" placeholder="Procurar no catálogo ou digitar qualquer música...">
       <button class="btn-grande" type="submit">🔎 Buscar e cantar</button>
     </form>
+    <p id="busca-resultado" class="busca-resultado"></p>
     <div id="categorias"></div>
   </div>
 
@@ -151,6 +164,11 @@
 
   <div id="aba-ranking" class="conteudo-aba" hidden>
     <h2>🏆 Ranking da família</h2>
+    <nav class="abas abas-ranking">
+      <button class="aba ativa" data-periodo="geral" type="button">🏆 Geral</button>
+      <button class="aba" data-periodo="semana" type="button">📅 Top da semana</button>
+      <button class="aba" data-periodo="mes" type="button">🗓️ Top do mês</button>
+    </nav>
     <div id="podio" class="podio"></div>
     <div id="lista-ranking"></div>
   </div>
@@ -174,6 +192,7 @@
 <section id="tela-palco" class="tela palco" hidden>
   <h2 id="palco-titulo"></h2>
   <p id="palco-cantor" class="palco-cantor"></p>
+  <p id="palco-convite" class="convite-sala" hidden></p>
   <div class="video-wrap" id="video-wrap">
     <div id="player"></div>
     <button id="overlay-pausa" class="overlay-pausa" aria-label="Pausar ou continuar">⏸️</button>
@@ -183,8 +202,10 @@
     <button id="btn-tela-cheia" class="btn-grande">⛶ Tela cheia</button>
     <button id="btn-terminei" class="btn-grande destaque">🏁 Terminei! Ver nota</button>
     <button id="btn-proxima" class="btn-grande">⏭️ Próxima da fila</button>
+    <button id="btn-dueto" class="btn-grande">👥 Chamar dueto</button>
     <button id="btn-voltar" class="btn">↩️ Voltar</button>
   </div>
+  <div id="dueto-escolha" class="dueto-escolha" hidden></div>
   <div class="palco-lateral">
     <div>
       <h3>📋 Próximas</h3>
@@ -205,6 +226,10 @@
   <div id="nota-estrelas" class="nota-estrelas"></div>
   <p id="nota-elogio" class="nota-elogio"></p>
   <p id="nota-detalhe" class="nota-detalhe"></p>
+  <div id="nota-compartilhar" class="controles" hidden>
+    <button id="btn-compartilhar-whats" class="btn-grande">💬 Mandar minha nota no WhatsApp</button>
+    <button id="btn-copiar-nota" class="btn-grande">📋 Copiar texto da nota</button>
+  </div>
   <div class="controles">
     <button id="btn-nota-proxima" class="btn-grande destaque">⏭️ Próxima da fila</button>
     <button id="btn-nota-voltar" class="btn-grande">🎵 Escolher outra música</button>

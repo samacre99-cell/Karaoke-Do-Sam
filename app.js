@@ -3,35 +3,259 @@
 
 const CATEGORIAS = {
   "🎤 Sertanejo": [
-    ["Evidências", "Chitãozinho e Xororó"], ["Infiel", "Marília Mendonça"],
-    ["Leão", "Marília Mendonça"], ["Cuida Bem Dela", "Henrique e Juliano"],
-    ["Te Esperando", "Luan Santana"], ["Apelido Carinhoso", "Gusttavo Lima"],
-    ["Vidinha de Balada", "Henrique e Juliano"], ["Boate Azul", "Bruno e Marrone"]
+    ["Evidências", "Chitãozinho e Xororó"], ["Fio de Cabelo", "Chitãozinho e Xororó"],
+    ["Infiel", "Marília Mendonça"], ["Leão", "Marília Mendonça"],
+    ["Esqueça-Me Se For Capaz", "Marília Mendonça"], ["Supera", "Marília Mendonça"],
+    ["Todo Mundo Vai Sofrer", "Marília Mendonça"], ["Graveto", "Marília Mendonça"],
+    ["Cuida Bem Dela", "Henrique e Juliano"], ["Vidinha de Balada", "Henrique e Juliano"],
+    ["Liberdade Provisória", "Henrique e Juliano"], ["Arranhão", "Henrique e Juliano"],
+    ["A Maior Saudade", "Henrique e Juliano"], ["Te Esperando", "Luan Santana"],
+    ["Acordando o Prédio", "Luan Santana"], ["Te Vivo", "Luan Santana"],
+    ["Escreve Aí", "Luan Santana"], ["Chuva de Arroz", "Luan Santana"],
+    ["Apelido Carinhoso", "Gusttavo Lima"], ["Balada", "Gusttavo Lima"],
+    ["Gatinha Assanhada", "Gusttavo Lima"], ["Boate Azul", "Bruno e Marrone"],
+    ["Dormi na Praça", "Bruno e Marrone"], ["Por um Minuto", "Bruno e Marrone"],
+    ["Pense em Mim", "Leandro e Leonardo"], ["Não Aprendi Dizer Adeus", "Leandro e Leonardo"],
+    ["É o Amor", "Zezé Di Camargo e Luciano"], ["Mentes Tão Bem", "Zezé Di Camargo e Luciano"],
+    ["Dois Corações e uma História", "Zezé Di Camargo e Luciano"],
+    ["Amo Noite e Dia", "Jorge e Mateus"], ["Logo Eu", "Jorge e Mateus"],
+    ["Os Anjos Cantam", "Jorge e Mateus"], ["Propaganda", "Jorge e Mateus"],
+    ["Ai Se Eu Te Pego", "Michel Teló"], ["Fugidinha", "Michel Teló"],
+    ["50 Reais", "Naiara Azevedo"], ["Medo Bobo", "Maiara e Maraisa"],
+    ["10%", "Maiara e Maraisa"], ["Aí Eu Bebo", "Maiara e Maraisa"],
+    ["Notificação Preferida", "Zé Neto e Cristiano"], ["Largado às Traças", "Zé Neto e Cristiano"],
+    ["Status Que Eu Não Queria", "Zé Neto e Cristiano"], ["Barulho do Foguete", "Zé Neto e Cristiano"],
+    ["Boiadeira", "Ana Castela"], ["Nosso Quadro", "Ana Castela"], ["Pipoco", "Ana Castela"],
+    ["Erro Gostoso", "Simone Mendes"], ["Dois Tristes", "Simone Mendes"]
   ],
   "🥁 Pagode": [
     ["Caraca Muleque", "Thiaguinho"], ["Falta Você", "Thiaguinho"],
-    ["Deixa Acontecer", "Grupo Revelação"], ["Tá Vendo Aquela Lua", "Exaltasamba"],
-    ["Me Apaixonei Pela Pessoa Errada", "Exaltasamba"], ["Telegrama", "Zeca Baleiro"]
+    ["Deixa Acontecer", "Grupo Revelação"], ["Coração Radiante", "Grupo Revelação"],
+    ["Velocidade da Luz", "Grupo Revelação"], ["Tá Escrito", "Grupo Revelação"],
+    ["Grades do Coração", "Grupo Revelação"], ["Compasso do Amor", "Grupo Revelação"],
+    ["Tá Vendo Aquela Lua", "Exaltasamba"], ["Me Apaixonei Pela Pessoa Errada", "Exaltasamba"],
+    ["Livre Pra Voar", "Exaltasamba"], ["Amor e Amizade", "Exaltasamba"],
+    ["A Pureza da Flor", "Arlindo Cruz"], ["O Show Tem Que Continuar", "Arlindo Cruz"],
+    ["Meu Lugar", "Arlindo Cruz"], ["Ainda É Tempo Pra Ser Feliz", "Arlindo Cruz"],
+    ["Deixa a Vida Me Levar", "Zeca Pagodinho"], ["Verdade", "Zeca Pagodinho"],
+    ["Camarão Que Dorme a Onda Leva", "Zeca Pagodinho"], ["Faixa Amarela", "Zeca Pagodinho"],
+    ["Mina de Fé", "Sorriso Maroto"], ["Assim Você Mata o Papai", "Sorriso Maroto"],
+    ["Futuro Prometido", "Sorriso Maroto"], ["Sinais", "Sorriso Maroto"],
+    ["Primeiro Beijo", "Sorriso Maroto"], ["Jeito Felino", "Raça Negra"],
+    ["Cheia de Manias", "Raça Negra"], ["É Tarde Demais", "Raça Negra"],
+    ["Cigana", "Raça Negra"], ["Que Pena", "Raça Negra"], ["Doce Paixão", "Raça Negra"],
+    ["Inaraí", "Katinguelê"], ["Cilada", "Molejo"], ["Brincadeira de Criança", "Molejo"],
+    ["Pega na Mentira", "Molejo"], ["Dança da Vassoura", "Molejo"],
+    ["Temporal", "Art Popular"], ["Pimpolho", "Art Popular"], ["Utopia", "Art Popular"],
+    ["A Amizade", "Fundo de Quintal"], ["Oitava Cor", "Fundo de Quintal"],
+    ["Essa Tal Liberdade", "Só Pra Contrariar"], ["Domingo", "Só Pra Contrariar"],
+    ["Que Se Chama Amor", "Só Pra Contrariar"], ["Mineirinho", "Só Pra Contrariar"],
+    ["Depois do Prazer", "Só Pra Contrariar"], ["Me Leva", "Ferrugem"],
+    ["Pirata e Tesouro", "Ferrugem"], ["Sinto Sua Falta", "Ferrugem"],
+    ["Climatizar", "Ferrugem"], ["Eu Juro", "Ferrugem"],
+    ["P do Pecado", "Menos é Mais"], ["Lapada Dela", "Menos é Mais"],
+    ["Adorei", "Menos é Mais"], ["Melhor Eu Ir", "Menos é Mais"]
   ],
   "🪗 Forró": [
     ["Camarote", "Wesley Safadão"], ["Ar Condicionado no 15", "Wesley Safadão"],
-    ["Xote das Meninas", "Luiz Gonzaga"], ["Asa Branca", "Luiz Gonzaga"],
-    ["Esperando na Janela", "Gilberto Gil"], ["Dengo", "João Gomes"]
+    ["Fala Mal de Mim", "Wesley Safadão"], ["Ressaca de Saudade", "Wesley Safadão"],
+    ["Só Pra Castigar", "Wesley Safadão"], ["Você Partiu Meu Coração", "Wesley Safadão"],
+    ["A Dama e o Vagabundo", "Wesley Safadão"], ["Romance com Safadeza", "Wesley Safadão"],
+    ["Vai Ter Que Aguentar", "Wesley Safadão"], ["Xote das Meninas", "Luiz Gonzaga"],
+    ["Asa Branca", "Luiz Gonzaga"], ["Qui Nem Jiló", "Luiz Gonzaga"],
+    ["Pagode Russo", "Luiz Gonzaga"], ["Vem Morena", "Luiz Gonzaga"],
+    ["Esperando na Janela", "Gilberto Gil"], ["Dengo", "João Gomes"],
+    ["Meu Pedaço de Pecado", "João Gomes"], ["Se For Amor", "João Gomes"],
+    ["Aquelas Coisas", "João Gomes"], ["Meu Coração", "Aviões do Forró"],
+    ["Chupa Que É de Uva", "Aviões do Forró"], ["Agora Chora", "Aviões do Forró"],
+    ["Não Valeu", "Aviões do Forró"], ["Volta Amor", "Aviões do Forró"],
+    ["Se Não Valorizar", "Aviões do Forró"], ["Beber, Cair e Levantar", "Aviões do Forró"],
+    ["Correndo Atrás de Mim", "Aviões do Forró"], ["Lei da Vida", "Aviões do Forró"],
+    ["Fiquei Sabendo", "Aviões do Forró"], ["Mala Amarela", "Falamansa"],
+    ["Rindo à Toa", "Falamansa"], ["Xote da Alegria", "Falamansa"],
+    ["Oh Chuva", "Falamansa"], ["Confidência", "Falamansa"],
+    ["Eu Só Quero um Xodó", "Dominguinhos"], ["De Volta pro Aconchego", "Dominguinhos"],
+    ["Gostoso Demais", "Dominguinhos"], ["Isso Aqui Tá Bom Demais", "Dominguinhos"],
+    ["Tenho Sede", "Dominguinhos"], ["Lamento Sertanejo", "Dominguinhos"],
+    ["Morena Tropicana", "Alceu Valença"], ["Anunciação", "Alceu Valença"],
+    ["La Belle de Jour", "Alceu Valença"], ["Coração Bobo", "Alceu Valença"],
+    ["Dia Branco", "Geraldo Azevedo"], ["Dona da Minha Cabeça", "Geraldo Azevedo"],
+    ["Bicho de Sete Cabeças", "Geraldo Azevedo"]
   ],
   "🙏 Gospel": [
     ["Deus de Promessas", "Davi Sacer"], ["Ninguém Explica Deus", "Preto no Branco"],
     ["Oceanos", "Hillsong em Português"], ["Meu Alvo", "Kleber Lucas"],
-    ["Faz Chover", "Fernandinho"], ["Quão Grande És", "Soraya Moraes"]
+    ["Faz Chover", "Fernandinho"], ["Santo Pra Sempre", "Fernandinho"],
+    ["Caia Fogo", "Fernandinho"], ["Galileu", "Fernandinho"],
+    ["Uma Nova História", "Fernandinho"], ["Deus Não Está Morto", "Fernandinho"],
+    ["Se o Sol Se Pôr", "Fernandinho"], ["Quão Grande És", "Soraya Moraes"],
+    ["Raridade", "Anderson Freire"], ["Acalma o Meu Coração", "Anderson Freire"],
+    ["Coração Valente", "Anderson Freire"], ["Efésios 6", "Anderson Freire"],
+    ["Descansa", "Stella Laura"], ["Bondade de Deus", "Isaías Saad"],
+    ["Lugar Secreto", "Gabriela Rocha"], ["Eu Navegarei", "Gabriela Rocha"],
+    ["Atos 2", "Gabriela Rocha"], ["A Bênção", "Gabriela Rocha"],
+    ["Vem Jesus", "Gabriela Rocha"], ["Me Atraiu", "Gabriela Rocha"],
+    ["Santo Espírito", "Laura Souguellis"], ["Vem Espírito Santo", "Laura Souguellis"],
+    ["Águas Purificadoras", "Diante do Trono"], ["Preciso de Ti", "Diante do Trono"],
+    ["Manancial", "Diante do Trono"], ["Coração Igual ao Teu", "Diante do Trono"],
+    ["A Ele a Glória", "Diante do Trono"], ["Teu Amor Não Falha", "Nívea Soares"],
+    ["Em Tua Presença", "Nívea Soares"], ["Santo", "Nívea Soares"],
+    ["Espírito Santo", "Fernanda Brum"], ["Meu Respirar", "Vineyard"],
+    ["Quero Conhecer Jesus", "Alessandro Vilas Boas"], ["Yeshua", "Alessandro Vilas Boas"],
+    ["Maranata", "Ministério Avivah"], ["Sonda-Me, Ó Deus", "Aline Barros"],
+    ["Ressuscita-Me", "Aline Barros"], ["Vitória no Deserto", "Aline Barros"],
+    ["Casa do Pai", "Aline Barros"], ["Autor da Vida", "Aline Barros"],
+    ["Consagração", "Aline Barros"]
   ],
   "📼 Anos 90": [
-    ["Garota Nacional", "Skank"], ["Anna Júlia", "Los Hermanos"],
-    ["Pro Dia Nascer Feliz", "Barão Vermelho"], ["Exagerado", "Cazuza"],
-    ["Epitáfio", "Titãs"], ["Pais e Filhos", "Legião Urbana"]
+    ["Garota Nacional", "Skank"], ["Resposta", "Skank"],
+    ["É Uma Partida de Futebol", "Skank"], ["Saideira", "Skank"],
+    ["Tão Seu", "Skank"], ["Jackie Tequila", "Skank"], ["Pacato Cidadão", "Skank"],
+    ["Anna Júlia", "Los Hermanos"], ["Primavera", "Los Hermanos"],
+    ["Sentimental", "Los Hermanos"], ["Todo Carnaval Tem Seu Fim", "Los Hermanos"],
+    ["Pelados em Santos", "Mamonas Assassinas"], ["Robocop Gay", "Mamonas Assassinas"],
+    ["Vira-Vira", "Mamonas Assassinas"], ["1406", "Mamonas Assassinas"],
+    ["Jumento Celestino", "Mamonas Assassinas"], ["Mundo Animal", "Mamonas Assassinas"],
+    ["Fácil", "Jota Quest"], ["Só Hoje", "Jota Quest"], ["Dias Melhores", "Jota Quest"],
+    ["Encontrar Alguém", "Jota Quest"], ["As Dores do Mundo", "Jota Quest"],
+    ["De Volta ao Planeta", "Jota Quest"], ["Girassol", "Cidade Negra"],
+    ["A Sombra da Maldade", "Cidade Negra"], ["Onde Você Mora", "Cidade Negra"],
+    ["Firmamento", "Cidade Negra"], ["Pensamento", "Cidade Negra"], ["A Estrada", "Cidade Negra"],
+    ["Presente de um Beija-Flor", "Natiruts"], ["Liberdade Pra Dentro da Cabeça", "Natiruts"],
+    ["Sorri, Sou Rei", "Natiruts"], ["Andei Só", "Natiruts"],
+    ["Pintura Íntima", "Kid Abelha"], ["Fixação", "Kid Abelha"],
+    ["Nada Tanto Assim", "Kid Abelha"], ["Amanhã É 23", "Kid Abelha"],
+    ["Lágrimas e Chuva", "Kid Abelha"], ["Alice", "Kid Abelha"],
+    ["Malandragem", "Cássia Eller"], ["O Segundo Sol", "Cássia Eller"],
+    ["All Star", "Cássia Eller"], ["E.C.T.", "Cássia Eller"], ["Por Enquanto", "Cássia Eller"]
   ],
   "💛 Românticas": [
-    ["Ainda Bem", "Marisa Monte"], ["Meu Abrigo", "Melim"],
-    ["Como Eu Quero", "Kid Abelha"], ["Detalhes", "Roberto Carlos"],
-    ["Sozinho", "Caetano Veloso"], ["Se Eu Não Te Amasse Tanto Assim", "Ivete Sangalo"]
+    ["Ainda Bem", "Marisa Monte"], ["Beija Eu", "Marisa Monte"],
+    ["Amor I Love You", "Marisa Monte"], ["Vilarejo", "Marisa Monte"],
+    ["Não Vá Embora", "Marisa Monte"], ["Depois", "Marisa Monte"],
+    ["Meu Abrigo", "Melim"], ["Como Eu Quero", "Kid Abelha"],
+    ["Detalhes", "Roberto Carlos"], ["Cama e Mesa", "Roberto Carlos"],
+    ["Como É Grande o Meu Amor por Você", "Roberto Carlos"], ["Emoções", "Roberto Carlos"],
+    ["Outra Vez", "Roberto Carlos"], ["Lady Laura", "Roberto Carlos"],
+    ["Jesus Cristo", "Roberto Carlos"], ["Quero Que Vá Tudo pro Inferno", "Roberto Carlos"],
+    ["Splish Splash", "Roberto Carlos"], ["Sozinho", "Caetano Veloso"],
+    ["Se Eu Não Te Amasse Tanto Assim", "Ivete Sangalo"], ["Menina Veneno", "Ritchie"],
+    ["Fico Assim Sem Você", "Claudinho e Buchecha"], ["Quero Te Encontrar", "Claudinho e Buchecha"],
+    ["Nosso Sonho", "Claudinho e Buchecha"], ["Conquista", "Claudinho e Buchecha"],
+    ["Só Love", "Claudinho e Buchecha"], ["Destino", "Claudinho e Buchecha"],
+    ["Velha Infância", "Tribalistas"], ["Já Sei Namorar", "Tribalistas"],
+    ["Aliança", "Tribalistas"], ["Carnavália", "Tribalistas"],
+    ["Codinome Beija-Flor", "Cazuza"], ["Exagerado", "Cazuza"],
+    ["Faz Parte do Meu Show", "Cazuza"], ["O Tempo Não Para", "Cazuza"],
+    ["Ideologia", "Cazuza"], ["Brasil", "Cazuza"], ["Bete Balanço", "Cazuza"],
+    ["Lanterna dos Afogados", "Paralamas do Sucesso"], ["Meu Erro", "Paralamas do Sucesso"],
+    ["Óculos", "Paralamas do Sucesso"], ["Alagados", "Paralamas do Sucesso"],
+    ["Uma Brasileira", "Paralamas do Sucesso"], ["Aonde Quer Que Eu Vá", "Paralamas do Sucesso"],
+    ["Cuide Bem do Seu Amor", "Paralamas do Sucesso"], ["Seguindo Estrelas", "Paralamas do Sucesso"],
+    ["Enrosca", "Fábio Jr."], ["Alma Gêmea", "Fábio Jr."], ["Caça e Caçador", "Fábio Jr."],
+    ["Só Você", "Fábio Jr."], ["Pai", "Fábio Jr."], ["20 e Poucos Anos", "Fábio Jr."]
+  ],
+  "🎷 MPB": [
+    ["Telegrama", "Zeca Baleiro"], ["Babylon", "Zeca Baleiro"], ["Lenha", "Zeca Baleiro"],
+    ["Salão de Beleza", "Zeca Baleiro"], ["Quase Nada", "Zeca Baleiro"], ["Flor da Pele", "Zeca Baleiro"],
+    ["Leãozinho", "Caetano Veloso"], ["Você É Linda", "Caetano Veloso"], ["Odara", "Caetano Veloso"],
+    ["Sampa", "Caetano Veloso"], ["Alegria, Alegria", "Caetano Veloso"], ["Tropicália", "Caetano Veloso"],
+    ["Terra", "Caetano Veloso"], ["Queixa", "Caetano Veloso"], ["Menino do Rio", "Caetano Veloso"],
+    ["Aquele Abraço", "Gilberto Gil"], ["Palco", "Gilberto Gil"], ["Andar com Fé", "Gilberto Gil"],
+    ["Drão", "Gilberto Gil"], ["Toda Menina Baiana", "Gilberto Gil"], ["Realce", "Gilberto Gil"],
+    ["Refazenda", "Gilberto Gil"], ["Expresso 2222", "Gilberto Gil"],
+    ["Como Nossos Pais", "Elis Regina"], ["O Bêbado e a Equilibrista", "Elis Regina"],
+    ["Romaria", "Elis Regina"], ["Alô, Alô Marciano", "Elis Regina"], ["Fascinação", "Elis Regina"],
+    ["Madalena", "Elis Regina"], ["Casa no Campo", "Elis Regina"],
+    ["Atrás da Porta", "Chico Buarque"], ["Construção", "Chico Buarque"], ["Roda Viva", "Chico Buarque"],
+    ["Apesar de Você", "Chico Buarque"], ["João e Maria", "Chico Buarque"],
+    ["Olhos nos Olhos", "Chico Buarque"], ["Geni e o Zepelim", "Chico Buarque"],
+    ["Quem Te Viu, Quem Te Vê", "Chico Buarque"], ["A Banda", "Chico Buarque"],
+    ["Vai Passar", "Chico Buarque"], ["Travessia", "Milton Nascimento"],
+    ["Maria, Maria", "Milton Nascimento"], ["Canção da América", "Milton Nascimento"],
+    ["Nos Bailes da Vida", "Milton Nascimento"], ["Caçador de Mim", "Milton Nascimento"],
+    ["Coração de Estudante", "Milton Nascimento"], ["Encontros e Despedidas", "Milton Nascimento"],
+    ["Garota de Ipanema", "Tom Jobim"], ["Corcovado", "Tom Jobim"], ["Wave", "Tom Jobim"],
+    ["Insensatez", "Tom Jobim"], ["Eu Sei Que Vou Te Amar", "Tom Jobim"], ["Samba do Avião", "Tom Jobim"],
+    ["Chega de Saudade", "João Gilberto"], ["Desafinado", "João Gilberto"],
+    ["O Que É, O Que É?", "Gonzaguinha"], ["Sangrando", "Gonzaguinha"],
+    ["Explode Coração", "Gonzaguinha"], ["Grito de Alerta", "Gonzaguinha"],
+    ["Começaria Tudo Outra Vez", "Gonzaguinha"], ["Feira de Mangaio", "Clara Nunes"],
+    ["Conto de Areia", "Clara Nunes"], ["Canto das Três Raças", "Clara Nunes"],
+    ["Morena de Angola", "Clara Nunes"], ["O Mar Serenou", "Clara Nunes"],
+    ["Não Deixe o Samba Morrer", "Alcione"], ["Estranha Loucura", "Alcione"],
+    ["A Loba", "Alcione"], ["Você Me Vira a Cabeça", "Alcione"], ["Meu Ébano", "Alcione"],
+    ["Trem das Onze", "Adoniran Barbosa"], ["Saudosa Maloca", "Adoniran Barbosa"],
+    ["Samba do Arnesto", "Adoniran Barbosa"], ["Iracema", "Adoniran Barbosa"],
+    ["Aquarela", "Toquinho"], ["Tarde em Itapoã", "Toquinho"], ["O Caderno", "Toquinho"],
+    ["Regra Três", "Toquinho"], ["Chão de Giz", "Zé Ramalho"], ["Avôhai", "Zé Ramalho"],
+    ["Admirável Gado Novo", "Zé Ramalho"], ["Frevo Mulher", "Zé Ramalho"],
+    ["Eternas Ondas", "Zé Ramalho"], ["Garoto de Aluguel", "Zé Ramalho"]
+  ],
+  "🔥 Pop e Funk": [
+    ["Show das Poderosas", "Anitta"], ["Bang", "Anitta"], ["Sim ou Não", "Anitta"],
+    ["Essa Mina É Louca", "Anitta"], ["Paradinha", "Anitta"], ["Vai Malandra", "Anitta"],
+    ["Envolver", "Anitta"], ["Funk Rave", "Anitta"], ["Mil Veces", "Anitta"],
+    ["Pesadão", "Iza"], ["Dona de Mim", "Iza"], ["Brisa", "Iza"], ["Meu Talismã", "Iza"],
+    ["Fé", "Iza"], ["Ginga", "Iza"], ["Sem Filtro", "Iza"],
+    ["K.O.", "Pabllo Vittar"], ["Corpo Sensual", "Pabllo Vittar"], ["Amor de Que", "Pabllo Vittar"],
+    ["Parabéns", "Pabllo Vittar"], ["Rajadão", "Pabllo Vittar"], ["Triste com T", "Pabllo Vittar"],
+    ["São Amores", "Pabllo Vittar"], ["Menina Solta", "Giulia Be"], ["Inesquecível", "Giulia Be"],
+    ["2 Palavras", "Giulia Be"], ["Chega", "Giulia Be"],
+    ["Idiota", "Jão"], ["Santo", "Jão"], ["Me Lambe", "Jão"], ["Imaturo", "Jão"],
+    ["Vou Morrer Sozinho", "Jão"], ["Alinhamento Milenar", "Jão"],
+    ["Braba", "Luísa Sonza"], ["Penhasco", "Luísa Sonza"], ["VIP", "Luísa Sonza"],
+    ["Anaconda", "Luísa Sonza"], ["Surreal", "Luísa Sonza"], ["Campo de Morango", "Luísa Sonza"],
+    ["Chico", "Luísa Sonza"], ["Sagrado Profano", "Luísa Sonza"],
+    ["Só Depois do Carnaval", "Lexa"], ["Provocar", "Lexa"], ["Chama Ela", "Lexa"],
+    ["Sapequinha", "Lexa"], ["Bum Bum Tam Tam", "MC Fioti"],
+    ["Vai Embrazando", "MC Zaac"], ["Bumbum Granada", "MC Zaac"], ["Desce Pro Play", "MC Zaac"],
+    ["Toma Toma Vapo Vapo", "Zé Felipe"], ["Revoada no Colchão", "Zé Felipe"],
+    ["Malvada", "Zé Felipe"], ["Roça em Mim", "Zé Felipe"],
+    ["SentaDona", "Davi Kneip"], ["Ai Preto", "L7NNON"],
+    ["Desenrola, Bate, Joga de Ladinho", "Os Hawaianos"], ["Baile de Favela", "MC João"],
+    ["Deu Onda", "MC G15"], ["Bumbum de Ouro", "Gloria Groove"], ["A Queda", "Gloria Groove"],
+    ["Vermelho", "Gloria Groove"], ["Leilão", "Gloria Groove"], ["Bonekinha", "Gloria Groove"],
+    ["Coisa Boa", "Gloria Groove"], ["Sobrevivi", "Gloria Groove"],
+    ["Malandramente", "MC Nandinho e MC Nego Bam"], ["Oh Novinha", "MC Don Juan"]
+  ],
+  "🎸 Rock Nacional": [
+    ["Proibida Pra Mim", "Charlie Brown Jr."], ["Zóio de Lula", "Charlie Brown Jr."],
+    ["Te Levar", "Charlie Brown Jr."], ["Vícios e Virtudes", "Charlie Brown Jr."],
+    ["Como Tudo Deve Ser", "Charlie Brown Jr."], ["Papo Reto", "Charlie Brown Jr."],
+    ["Rubão", "Charlie Brown Jr."], ["Lugar ao Sol", "Charlie Brown Jr."],
+    ["Só os Loucos Sabem", "Charlie Brown Jr."], ["Senhor do Tempo", "Charlie Brown Jr."],
+    ["Pontes Indestrutíveis", "Charlie Brown Jr."], ["Dias de Luta, Dias de Glória", "Charlie Brown Jr."],
+    ["Ela Vai Voltar", "Charlie Brown Jr."], ["Céu Azul", "Charlie Brown Jr."],
+    ["Primeiros Erros", "Capital Inicial"], ["À Sua Maneira", "Capital Inicial"],
+    ["Natasha", "Capital Inicial"], ["Fátima", "Capital Inicial"],
+    ["Independência", "Capital Inicial"], ["Veraneio Vascaína", "Capital Inicial"],
+    ["O Passageiro", "Capital Inicial"], ["Música Urbana", "Capital Inicial"],
+    ["Todas as Noites", "Capital Inicial"], ["Leve Desespero", "Capital Inicial"],
+    ["Depois da Meia-Noite", "Capital Inicial"], ["O Mundo", "Capital Inicial"],
+    ["Pescador de Ilusões", "O Rappa"], ["Me Deixa", "O Rappa"], ["Hey Joe", "O Rappa"],
+    ["Minha Alma", "O Rappa"], ["Rodo Cotidiano", "O Rappa"], ["Reza Vela", "O Rappa"],
+    ["O Que Sobrou do Céu", "O Rappa"], ["Vida Rasteja", "O Rappa"],
+    ["Mulher de Fases", "Raimundos"], ["Eu Quero Ver o Oco", "Raimundos"],
+    ["A Mais Pedida", "Raimundos"], ["Uma Arlinda Mulher", "Raimundos"],
+    ["Reggae do Manero", "Raimundos"], ["Puteiro em João Pessoa", "Raimundos"],
+    ["Outro Lugar", "Detonautas"], ["Quando o Sol Se For", "Detonautas"],
+    ["O Dia Que Não Terminou", "Detonautas"], ["Você Me Faz Tão Bem", "Detonautas"],
+    ["Um Minuto Para o Fim do Mundo", "CPM 22"], ["Dias Atrás", "CPM 22"],
+    ["Não Sei Viver Sem Ter Você", "CPM 22"], ["Tarde de Outubro", "CPM 22"],
+    ["Razões e Emoções", "NX Zero"], ["Cedo ou Tarde", "NX Zero"], ["Além de Mim", "NX Zero"],
+    ["Só Rezo", "NX Zero"], ["Daqui Pra Frente", "NX Zero"],
+    ["Do Lado de Cá", "Chimarruts"], ["Versos Simples", "Chimarruts"], ["Iemanjá", "Chimarruts"],
+    ["Será", "Legião Urbana"], ["Tempo Perdido", "Legião Urbana"], ["Pais e Filhos", "Legião Urbana"],
+    ["Faroeste Caboclo", "Legião Urbana"], ["Eduardo e Mônica", "Legião Urbana"],
+    ["Que País É Este", "Legião Urbana"], ["Índios", "Legião Urbana"], ["Monte Castelo", "Legião Urbana"],
+    ["Ainda É Cedo", "Legião Urbana"], ["Geração Coca-Cola", "Legião Urbana"],
+    ["Química", "Legião Urbana"], ["Andrea Doria", "Legião Urbana"], ["Quase Sem Querer", "Legião Urbana"],
+    ["Há Tempos", "Legião Urbana"], ["Metal Contra as Nuvens", "Legião Urbana"],
+    ["Vento no Litoral", "Legião Urbana"], ["Eu Sei", "Legião Urbana"], ["Angra dos Reis", "Legião Urbana"],
+    ["Sonífera Ilha", "Titãs"], ["Polícia", "Titãs"], ["Comida", "Titãs"], ["Família", "Titãs"],
+    ["Bichos Escrotos", "Titãs"], ["AA UU", "Titãs"], ["Epitáfio", "Titãs"], ["Marvin", "Titãs"],
+    ["Pra Dizer Adeus", "Titãs"], ["Cabeça Dinossauro", "Titãs"], ["Flores", "Titãs"], ["Diversão", "Titãs"]
   ]
 };
 const AVATARES = ["🦖", "🎤", "😎", "🤠", "👑", "🌟", "🦁", "🐱", "🚀", "⚽"];
@@ -134,10 +358,12 @@ const db = {
     if (sb) {
       const { error } = await sb.from("profiles").update({ total_points: 0, best_score: 0 }).eq("id", perfilId);
       if (error) throw new Error("Não consegui zerar os pontos.");
+      await sb.from("performances").delete().eq("profile_id", perfilId);
     } else {
       const lista = local.ler("profiles", []);
       const p = lista.find(x => x.id === perfilId);
       if (p) { p.total_points = 0; p.best_score = 0; local.gravar("profiles", lista); }
+      local.gravar("performances", local.ler("performances", []).filter(x => x.profile_id !== perfilId));
     }
   },
   async registrarNota(perfil, musica, artista, nota) {
@@ -151,32 +377,63 @@ const db = {
       await sb.from("profiles").update({ total_points: total, best_score: melhor }).eq("id", perfil.id);
       return { ...data, total_points: total, best_score: melhor };
     }
+    const perfs = local.ler("performances", []);
+    perfs.push({ id: novoId(), profile_id: perfil.id, song: musica, artist: artista, score: nota, created_at: new Date().toISOString() });
+    local.gravar("performances", perfs);
     const lista = local.ler("profiles", []);
     const eu = lista.find(p => p.id === perfil.id);
     if (eu) { eu.total_points += nota; eu.best_score = Math.max(eu.best_score, nota); local.gravar("profiles", lista); return eu; }
     return perfil;
   },
+  async performances() {
+    if (sb) { const { data } = await sb.from("performances").select("*").order("created_at", { ascending: false }).limit(2000); return data || []; }
+    return local.ler("performances", []).slice().reverse();
+  },
   async fila() {
-    if (sb) { const { data } = await sb.from("queue_items").select("*").eq("status", "aguardando").order("created_at"); return data || []; }
-    return local.ler("queue", []).filter(q => q.status === "aguardando");
+    if (sb) {
+      let consulta = sb.from("queue_items").select("*").eq("status", "aguardando").order("created_at");
+      if (salasAtivas) consulta = salaAtual ? consulta.eq("room_code", salaAtual)
+                                            : consulta.or("room_code.is.null,room_code.eq.");
+      const { data, error } = await consulta;
+      if (error) { salasAtivas = false; return db.fila(); } // coluna room_code ainda não existe
+      return data || [];
+    }
+    return local.ler("queue", []).filter(q => q.status === "aguardando" && (q.room_code || null) === salaAtual);
   },
   async entrarNaFila(perfil, musica, artista) {
-    const item = { id: novoId(), profile_id: perfil.id, song: musica, artist: artista, status: "aguardando", created_at: new Date().toISOString() };
-    if (sb) await sb.from("queue_items").insert({ profile_id: perfil.id, song: musica, artist: artista });
-    else { const l = local.ler("queue", []); l.push(item); local.gravar("queue", l); }
+    const item = { id: novoId(), profile_id: perfil.id, song: musica, artist: artista, status: "aguardando", room_code: salaAtual, created_at: new Date().toISOString() };
+    if (sb) {
+      let { error } = await sb.from("queue_items").insert({ profile_id: perfil.id, song: musica, artist: artista, room_code: salaAtual });
+      if (error) { // coluna room_code ainda não existe: cai na sala geral
+        salasAtivas = false;
+        await sb.from("queue_items").insert({ profile_id: perfil.id, song: musica, artist: artista });
+      }
+    } else { const l = local.ler("queue", []); l.push(item); local.gravar("queue", l); }
   },
   async tirarDaFila(item) {
     if (sb) await sb.from("queue_items").update({ status: "cantada" }).eq("id", item.id);
     else { const l = local.ler("queue", []); const i = l.find(q => q.id === item.id); if (i) i.status = "cantada"; local.gravar("queue", l); }
   },
   async comentarios() {
-    if (sb) { const { data } = await sb.from("comments").select("*").order("created_at", { ascending: false }).limit(50); return data || []; }
-    return local.ler("comments", []).slice().reverse();
+    if (sb) {
+      let consulta = sb.from("comments").select("*").order("created_at", { ascending: false }).limit(50);
+      if (salasAtivas) consulta = salaAtual ? consulta.eq("room_code", salaAtual)
+                                            : consulta.or("room_code.is.null,room_code.eq.");
+      const { data, error } = await consulta;
+      if (error) { salasAtivas = false; return db.comentarios(); }
+      return data || [];
+    }
+    return local.ler("comments", []).filter(c => (c.room_code || null) === salaAtual).slice().reverse();
   },
   async comentar(perfil, texto) {
-    const c = { id: novoId(), profile_id: perfil.id, text: texto, created_at: new Date().toISOString() };
-    if (sb) await sb.from("comments").insert({ profile_id: perfil.id, text: texto });
-    else { const l = local.ler("comments", []); l.push(c); local.gravar("comments", l); }
+    const c = { id: novoId(), profile_id: perfil.id, text: texto, room_code: salaAtual, created_at: new Date().toISOString() };
+    if (sb) {
+      let { error } = await sb.from("comments").insert({ profile_id: perfil.id, text: texto, room_code: salaAtual });
+      if (error) {
+        salasAtivas = false;
+        await sb.from("comments").insert({ profile_id: perfil.id, text: texto });
+      }
+    } else { const l = local.ler("comments", []); l.push(c); local.gravar("comments", l); }
   },
   async reacoes() {
     if (sb) { const { data } = await sb.from("reactions").select("*"); return data || []; }
@@ -217,8 +474,13 @@ let maiorPosicao = 0;        // maior ponto alcançado no vídeo (segundos)
 let duracaoVideo = 0;        // duração do vídeo atual (segundos)
 let relogioPalco = null;     // acompanha o tempo cantado
 let notaRegistrada = false;  // evita nota duplicada clicando 2x
+let salaAtual = localStorage.getItem("karaoke_sala") || null; // null = sala geral
+let salasAtivas = true;      // false se a coluna room_code ainda não existe no banco
+let rankingPeriodo = "geral"; // geral | semana | mes
+let ultimaNota = null;       // {nota, musica, cantores:[perfil,...]} para compartilhar
 
 const $ = id => document.getElementById(id);
+const semAcento = texto => (texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function fotoHtml(perfil, pequena) {
@@ -425,6 +687,63 @@ function ligarBotoesAdmin() {
   });
 }
 
+
+/* ---------- salas de festa com código ---------- */
+function gerarCodigoSala() {
+  const letras = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem letras que confundem (I, L, O, 0, 1)
+  let codigo = "";
+  for (let i = 0; i < 4; i++) codigo += letras[Math.floor(Math.random() * letras.length)];
+  return codigo;
+}
+function atualizarSalaUI() {
+  const texto = salaAtual
+    ? `🎉 Você está na sala <strong class="codigo-sala">${esc(salaAtual)}</strong>`
+    : "🌎 Você está na sala geral (todo mundo junto)";
+  $("sala-atual-texto").innerHTML = texto;
+  $("btn-sair-sala").hidden = !salaAtual;
+  const convite = $("convite-sala");
+  if (salaAtual) {
+    convite.hidden = false;
+    convite.innerHTML = `📺 Pra entrar nesta festa: abre <strong>karaoke-do-sam.vercel.app</strong> no celular e usa o código <strong class="codigo-sala">${esc(salaAtual)}</strong>`;
+  } else convite.hidden = true;
+  const palcoConvite = $("palco-convite");
+  if (palcoConvite) {
+    palcoConvite.hidden = !salaAtual;
+    if (salaAtual) palcoConvite.innerHTML = `🎉 Sala <strong class="codigo-sala">${esc(salaAtual)}</strong> • entra em <strong>karaoke-do-sam.vercel.app</strong> e usa esse código!`;
+  }
+}
+function entrarNaSala(codigo) {
+  salaAtual = codigo || null;
+  if (salaAtual) localStorage.setItem("karaoke_sala", salaAtual);
+  else localStorage.removeItem("karaoke_sala");
+  atualizarSalaUI();
+  if (eu) { atualizarFila(); atualizarMural(); }
+  if (salaAtual && !salasAtivas) {
+    alert("A sala foi criada neste aparelho, mas as salas ainda não estão ativadas no banco de dados. Avise o dono do Karaokê. Por enquanto, fila e mural continuam na sala geral.");
+  }
+}
+function ligarSalas() {
+  $("btn-criar-sala").onclick = () => {
+    const codigo = gerarCodigoSala();
+    entrarNaSala(codigo);
+    dinoFala(`Sala criada! 🎉 Código ${codigo}. Fala o código pra turma entrar!`);
+    alert(`Sua sala da festa foi criada! 🎉\n\nCódigo da sala: ${codigo}\n\nFala esse código pra turma: cada pessoa abre karaoke-do-sam.vercel.app, digita o código e cai na sua festa, com fila e mural só de vocês.`);
+  };
+  $("form-entrar-sala").onsubmit = evento => {
+    evento.preventDefault();
+    const codigo = $("codigo-sala").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (codigo.length !== 4) { alert("O código da sala tem 4 letras/números. Confira e tente de novo."); return; }
+    $("codigo-sala").value = "";
+    entrarNaSala(codigo);
+    dinoFala(`Você entrou na sala ${codigo}! 🎉 Bora cantar!`);
+  };
+  $("btn-sair-sala").onclick = () => {
+    entrarNaSala(null);
+    dinoFala("Você voltou pra sala geral. 🌎");
+  };
+  atualizarSalaUI();
+}
+
 /* ---------- músicas ---------- */
 function montarCategorias() {
   const area = $("categorias");
@@ -443,6 +762,7 @@ function montarCategorias() {
 function cartaoMusica(musica, artista) {
   const div = document.createElement("div");
   div.className = "musica";
+  div.dataset.busca = semAcento(musica + " " + artista);
   div.innerHTML = `<div class="titulo">${esc(musica)}</div><div class="artista">${esc(artista)}</div>`;
   const cantar = document.createElement("button"); cantar.className = "cantar"; cantar.textContent = "🎤 Cantar";
   cantar.onclick = () => cantarMusica(musica, artista, eu);
@@ -479,7 +799,6 @@ async function buscarJson(url, timeoutMs = 6000) {
     return await resposta.json();
   } finally { clearTimeout(timer); }
 }
-const semAcento = texto => (texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 /* Artistas famosos: se o título traz outro artista e NÃO traz o certo,
    provavelmente é versão de outra pessoa (ex.: Infiel da Sandy). */
 const OUTROS_ARTISTAS = ["sandy", "maiara", "maraisa", "simone", "simaria", "anitta", "luisa sonza",
@@ -632,13 +951,21 @@ async function tocarVideoAtual(sessao) {
     }
   });
 }
+function atualizarPalcoCantor() {
+  if (!tocando) return;
+  const nomes = tocando.dueto ? `${esc(tocando.perfil.name)} + ${esc(tocando.dueto.name)} (dueto 👥)` : esc(tocando.perfil.name);
+  $("palco-cantor").innerHTML = `🎤 ${nomes} ${tocando.artista ? "• " + esc(tocando.artista) : ""}`;
+  $("btn-dueto").textContent = tocando.dueto ? "👥 Trocar dueto" : "👥 Chamar dueto";
+}
 async function cantarMusica(musica, artista, perfil) {
-  tocando = { musica, artista, perfil };
+  tocando = { musica, artista, perfil, dueto: null };
   pausado = false;
   maiorPosicao = 0; duracaoVideo = 0; notaRegistrada = false;
   dinoFala(`Solta a voz, ${perfil.name}! 🎤 Canta até o fim pra nota ser alta!`);
   $("palco-titulo").textContent = musica;
-  $("palco-cantor").innerHTML = `🎤 ${esc(perfil.name)} ${artista ? "• " + esc(artista) : ""}`;
+  $("dueto-escolha").hidden = true;
+  atualizarPalcoCantor();
+  atualizarSalaUI();
   pararPlayer();
   const sessao = sessaoPalco;
   $("player").innerHTML = '<p class="vazio">🔎 Procurando a versão karaokê...</p>';
@@ -685,8 +1012,10 @@ async function terminarEVerNota() {
   } catch { /* sem player, fração fica 0 */ }
   const porcentagem = Math.round(fracao * 100);
   const cantor = tocando.perfil;
+  const cantores = tocando.dueto ? [cantor, tocando.dueto] : [cantor];
   pararPlayer();
-  $("nota-cantor").innerHTML = `${fotoHtml(cantor, true)} ${esc(cantor.name)} cantou "${esc(tocando.musica)}"`;
+  $("nota-cantor").innerHTML = cantores.map(c => `${fotoHtml(c, true)} ${esc(c.name)}`).join(" + ") +
+    ` ${cantores.length > 1 ? "cantaram em dueto" : "cantou"} "${esc(tocando.musica)}"`;
   if (fracao < 0.3) {
     // Parou cedo demais: sem pontos, sem confete
     $("nota-numero").textContent = "0";
@@ -694,6 +1023,8 @@ async function terminarEVerNota() {
     $("nota-elogio").textContent = "Você parou cedo demais! 😅";
     $("nota-detalhe").textContent = `Você cantou só ${porcentagem}% da música. Cante pelo menos 30% pra valer pontos, e até o fim pra nota ser alta!`;
     dinoFala("Opa, parou no comecinho! Canta mais um pouco da próxima! 🦖");
+    ultimaNota = null;
+    $("nota-compartilhar").hidden = true;
     mostrarTela("tela-nota");
     return;
   }
@@ -702,15 +1033,21 @@ async function terminarEVerNota() {
   const base = 70 + Math.floor(Math.random() * 31); // 70 a 100
   const nota = Math.max(10, Math.round(base * (0.35 + 0.65 * fracao)));
   try {
-    const atualizado = await db.registrarNota(cantor, tocando.musica, tocando.artista, nota);
-    if (cantor.id === eu.id) { eu = atualizado; entrarSemTrocarTela(); }
+    for (const c of cantores) {
+      const atualizado = await db.registrarNota(c, tocando.musica, tocando.artista, nota);
+      if (eu && c.id === eu.id) { eu = atualizado; entrarSemTrocarTela(); }
+    }
   } catch (erro) {
     alert(erro.message || "Não consegui salvar a nota.");
   }
+  ultimaNota = { nota, musica: tocando.musica, artista: tocando.artista, cantores };
+  $("nota-compartilhar").hidden = false;
   perfisCache = await db.perfis();
   $("nota-estrelas").textContent = "⭐".repeat(Math.max(1, Math.round(nota / 20)));
   $("nota-elogio").textContent = (ELOGIOS.find(([min]) => nota >= min) || ELOGIOS.at(-1))[1];
-  $("nota-detalhe").textContent = `Você cantou ${porcentagem}% da música e ganhou +${nota} pontos! 🎉`;
+  $("nota-detalhe").textContent = cantores.length > 1
+    ? `Vocês cantaram ${porcentagem}% da música em dueto e cada um ganhou +${nota} pontos! 🎉`
+    : `Você cantou ${porcentagem}% da música e ganhou +${nota} pontos! 🎉`;
   dinoFala(nota >= 85 ? "Uau! Que show! 👏🦖" : "Muito bem! Bora pra próxima? 🦖");
   mostrarTela("tela-nota");
   animarNota(nota);
@@ -741,6 +1078,30 @@ function soltarConfetes() {
   setTimeout(() => area.innerHTML = "", 6000);
 }
 
+
+/* ---------- compartilhar a nota ---------- */
+function textoDaNota() {
+  if (!ultimaNota) return "";
+  const nomes = ultimaNota.cantores.map(c => c.name).join(" + ");
+  const dueto = ultimaNota.cantores.length > 1 ? " em dueto 👥" : "";
+  return `🎤 ${nomes} tirou ${ultimaNota.nota} no Karaokê do Sam cantando "${ultimaNota.musica}"${ultimaNota.artista ? " de " + ultimaNota.artista : ""}${dueto}! 🏆\nVem cantar também: https://karaoke-do-sam.vercel.app`;
+}
+function ligarCompartilhar() {
+  $("btn-compartilhar-whats").onclick = () => {
+    if (!ultimaNota) return;
+    window.open("https://wa.me/?text=" + encodeURIComponent(textoDaNota()), "_blank");
+  };
+  $("btn-copiar-nota").onclick = async () => {
+    if (!ultimaNota) return;
+    try {
+      await navigator.clipboard.writeText(textoDaNota());
+      alert("Texto copiado! Cola onde você quiser. 📋");
+    } catch {
+      prompt("Copie o texto da sua nota:", textoDaNota());
+    }
+  };
+}
+
 /* ---------- fila, ranking, mural, favoritas ---------- */
 async function atualizarFila() {
   const fila = await db.fila();
@@ -758,18 +1119,42 @@ async function atualizarFila() {
 }
 async function atualizarRanking() {
   perfisCache = await db.perfis();
-  const ordem = [...perfisCache].sort((a, b) => (b.total_points || 0) - (a.total_points || 0));
+  let ordem, rotuloPontos = "pontos";
+  if (rankingPeriodo === "geral") {
+    ordem = [...perfisCache].sort((a, b) => (b.total_points || 0) - (a.total_points || 0))
+      .map(p => ({ perfil: p, pontos: p.total_points || 0, melhor: p.best_score || 0, vezes: null }));
+  } else {
+    const dias = rankingPeriodo === "semana" ? 7 : 30;
+    rotuloPontos = rankingPeriodo === "semana" ? "pontos na semana" : "pontos no mês";
+    const desde = Date.now() - dias * 24 * 60 * 60 * 1000;
+    const perfs = (await db.performances()).filter(x => new Date(x.created_at).getTime() >= desde);
+    const soma = new Map();
+    perfs.forEach(x => {
+      const atual = soma.get(x.profile_id) || { pontos: 0, melhor: 0, vezes: 0 };
+      atual.pontos += x.score || 0;
+      atual.melhor = Math.max(atual.melhor, x.score || 0);
+      atual.vezes++;
+      soma.set(x.profile_id, atual);
+    });
+    ordem = [...soma.entries()]
+      .map(([id, s]) => ({ perfil: perfilPorId(id), ...s }))
+      .filter(x => x.perfil)
+      .sort((a, b) => b.pontos - a.pontos);
+  }
   const medalhas = ["🥇", "🥈", "🥉"];
-  $("podio").innerHTML = ordem.slice(0, 3).map((p, i) =>
+  const vazioPeriodo = rankingPeriodo === "semana"
+    ? "Ninguém cantou nos últimos 7 dias. Seja o primeiro da semana!"
+    : "Ninguém cantou nos últimos 30 dias. Seja o primeiro do mês!";
+  $("podio").innerHTML = ordem.slice(0, 3).map((x, i) =>
     `<div class="podio-lugar ${i === 0 ? "primeiro" : ""}"><div class="medalha">${medalhas[i]}</div>
-     ${fotoHtml(p)}<div><strong>${esc(p.name)}</strong></div>
-     <span class="pontos">⭐ ${p.total_points || 0} pontos</span></div>`).join("") ||
-    '<p class="vazio">Ninguém cantou ainda. Seja o primeiro!</p>';
-  $("lista-ranking").innerHTML = ordem.map((p, i) =>
-    `<div class="item-lista">${fotoHtml(p, true)}<div class="cresce"><strong>${i + 1}º ${esc(p.name)}</strong>
-     <div class="suave">melhor nota: ${p.best_score || 0}</div></div><strong>⭐ ${p.total_points || 0}</strong>` +
-     (donoAtivo ? `<button class="btn-admin neutro" data-admin="zerar-pontos" data-id="${p.id}" data-nome="${esc(p.name)}">Zerar pontos</button>
-     <button class="btn-admin" data-admin="apagar-perfil" data-id="${p.id}" data-nome="${esc(p.name)}">🗑️ Apagar</button>` : "") +
+     ${fotoHtml(x.perfil)}<div><strong>${esc(x.perfil.name)}</strong></div>
+     <span class="pontos">⭐ ${x.pontos} ${rotuloPontos}</span></div>`).join("") ||
+    `<p class="vazio">${rankingPeriodo === "geral" ? "Ninguém cantou ainda. Seja o primeiro!" : vazioPeriodo}</p>`;
+  $("lista-ranking").innerHTML = ordem.map((x, i) =>
+    `<div class="item-lista">${fotoHtml(x.perfil, true)}<div class="cresce"><strong>${i + 1}º ${esc(x.perfil.name)}</strong>
+     <div class="suave">melhor nota: ${x.melhor}${x.vezes ? ` • cantou ${x.vezes} ${x.vezes === 1 ? "vez" : "vezes"}` : ""}</div></div><strong>⭐ ${x.pontos}</strong>` +
+     (donoAtivo ? `<button class="btn-admin neutro" data-admin="zerar-pontos" data-id="${x.perfil.id}" data-nome="${esc(x.perfil.name)}">Zerar pontos</button>
+     <button class="btn-admin" data-admin="apagar-perfil" data-id="${x.perfil.id}" data-nome="${esc(x.perfil.name)}">🗑️ Apagar</button>` : "") +
      `</div>`).join("");
   ligarBotoesAdmin();
 }
@@ -920,6 +1305,60 @@ function ligarEventos() {
     const texto = $("busca-texto").value.trim();
     if (texto) cantarMusica(texto, "", eu);
   };
+  // Digitar filtra o catálogo na hora; o botão canta qualquer música da busca livre
+  $("busca-texto").addEventListener("input", evento => {
+    const termo = semAcento(evento.target.value.trim());
+    let achadas = 0;
+    document.querySelectorAll("#categorias .categoria").forEach(sec => {
+      let visiveis = 0;
+      sec.querySelectorAll(".musica").forEach(card => {
+        const mostra = !termo || (card.dataset.busca || "").includes(termo);
+        card.hidden = !mostra;
+        if (mostra) visiveis++;
+      });
+      sec.hidden = visiveis === 0;
+      achadas += visiveis;
+    });
+    $("busca-resultado").textContent = termo
+      ? (achadas ? `${achadas} ${achadas === 1 ? "música encontrada" : "músicas encontradas"} no catálogo. Não achou a sua? Toque em "Buscar e cantar" que eu procuro qualquer música!`
+                 : "Nenhuma música do catálogo com esse nome. Toque em \"Buscar e cantar\" que eu procuro qualquer música pra você!")
+      : "";
+  });
+  document.querySelectorAll("[data-periodo]").forEach(botao => {
+    botao.onclick = () => {
+      rankingPeriodo = botao.dataset.periodo;
+      document.querySelectorAll("[data-periodo]").forEach(b => b.classList.toggle("ativa", b === botao));
+      atualizarRanking();
+    };
+  });
+  $("btn-dueto").onclick = async () => {
+    const area = $("dueto-escolha");
+    if (!area.hidden) { area.hidden = true; return; }
+    perfisCache = await db.perfis();
+    const outros = perfisCache.filter(p => !tocando || p.id !== tocando.perfil.id);
+    area.innerHTML = "<h3>👥 Quem vai cantar junto?</h3>" + (outros.length ? "" :
+      '<p class="vazio">Nenhum outro perfil ainda. A outra pessoa cria o perfil dela e vocês cantam em dueto!</p>');
+    outros.forEach(p => {
+      const b = document.createElement("button");
+      b.className = "perfil-card pequeno";
+      b.innerHTML = `${fotoHtml(p, true)}<br>${esc(p.name)}`;
+      b.onclick = () => {
+        tocando.dueto = p;
+        area.hidden = true;
+        atualizarPalcoCantor();
+        dinoFala(`Dueto formado: ${tocando.perfil.name} + ${p.name}! 👥🎤 A nota vai pros dois!`);
+      };
+      area.appendChild(b);
+    });
+    if (tocando && tocando.dueto) {
+      const sozinho = document.createElement("button");
+      sozinho.className = "btn";
+      sozinho.textContent = "🎤 Cantar sozinho mesmo";
+      sozinho.onclick = () => { tocando.dueto = null; area.hidden = true; atualizarPalcoCantor(); };
+      area.appendChild(sozinho);
+    }
+    area.hidden = false;
+  };
   $("form-comentario").onsubmit = async evento => {
     evento.preventDefault();
     const texto = $("comentario-texto").value.trim();
@@ -992,6 +1431,8 @@ function ligarInstalacao() {
   ligarTecladoPin();
   ligarModoDono();
   ligarInstalacao();
+  ligarSalas();
+  ligarCompartilhar();
   atualizarBarraDono();
   await carregarPerfis();
   mostrarTela("tela-perfis");

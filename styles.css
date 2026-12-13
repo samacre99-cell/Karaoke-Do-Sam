@@ -257,3 +257,43 @@ input[type="password"] {
 .pin-teclado button:active { transform: scale(.94); border-color: var(--rosa); }
 #pin-confirmar { background: linear-gradient(92deg, var(--rosa), var(--roxo)); border-color: transparent; }
 .pin-acoes { display: flex; justify-content: center; flex-wrap: wrap; }
+
+
+/* ---------- salas, dueto, ranking por período, compartilhar ---------- */
+.barra-sala {
+  position: relative; z-index: 2; max-width: 1400px; margin: 14px auto 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  background: var(--vidro); border: 1.5px solid var(--vidro-borda); border-radius: 20px;
+  padding: 12px 18px; font-size: 19px; font-weight: 700;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.barra-sala .btn { margin: 0; padding: 11px 18px; font-size: 18px; }
+.form-sala { display: flex; gap: 8px; align-items: center; }
+.form-sala input {
+  width: 130px; padding: 11px 14px; font-size: 22px; font-weight: 900; letter-spacing: 4px;
+  text-transform: uppercase; text-align: center; border-radius: 14px;
+  border: 1.5px solid var(--vidro-borda); background: rgba(10, 5, 28, .72); color: #fff;
+}
+.codigo-sala {
+  color: var(--amarelo); font-size: 1.25em; letter-spacing: 3px;
+  text-shadow: 0 0 14px rgba(255, 214, 10, .65);
+}
+.convite-sala {
+  position: relative; z-index: 2; max-width: 1400px; margin: 12px auto 0;
+  background: linear-gradient(92deg, rgba(255, 46, 136, .25), rgba(0, 194, 255, .25));
+  border: 1.5px solid rgba(255, 214, 10, .55); border-radius: 18px;
+  padding: 14px 20px; font-size: clamp(19px, 2.6vw, 27px); font-weight: 800; text-align: center;
+}
+.palco .convite-sala { margin: 0 auto 14px; }
+.busca-resultado { color: var(--suave); font-size: 18px; margin: 8px 2px 0; min-height: 24px; }
+.abas-ranking { justify-content: center; }
+.dueto-escolha {
+  max-width: 1100px; margin: 6px auto 18px; padding: 18px;
+  background: var(--vidro); border: 1.5px solid var(--vidro-borda); border-radius: var(--raio);
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.dueto-escolha[hidden] { display: none; }
+.dueto-escolha h3 { width: 100%; margin: 0; text-align: center; }
+.perfil-card.pequeno { width: 150px; padding: 14px; font-size: 19px; }
+.musica[hidden], .categoria[hidden] { display: none; }
