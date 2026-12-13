@@ -10,6 +10,51 @@
 </head>
 <body>
 <div class="luzes" aria-hidden="true"></div>
+<!-- Dino anfitrião -->
+<div class="dino-anfitriao" aria-hidden="true">
+  <div id="dino-balao" class="dino-balao">Bora cantar? 🎤</div>
+  <div class="dino-selo"><svg viewBox="0 0 120 120" class="dino-svg" aria-hidden="true">
+  <ellipse cx="60" cy="86" rx="34" ry="28" fill="#3ecf6e"/>
+  <ellipse cx="60" cy="94" rx="20" ry="18" fill="#fff3d6"/>
+  <circle cx="60" cy="44" r="30" fill="#3ecf6e"/>
+  <path d="M42 22 L50 8 L58 20 Z" fill="#ffd60a"/>
+  <path d="M58 18 L68 4 L74 18 Z" fill="#ffd60a"/>
+  <path d="M74 22 L84 12 L86 26 Z" fill="#ffd60a"/>
+  <circle cx="48" cy="42" r="8" fill="#fff"/>
+  <circle cx="74" cy="42" r="8" fill="#fff"/>
+  <circle cx="49" cy="43" r="4.5" fill="#3a2410"/>
+  <circle cx="75" cy="43" r="4.5" fill="#3a2410"/>
+  <circle cx="51" cy="41" r="1.6" fill="#fff"/>
+  <circle cx="77" cy="41" r="1.6" fill="#fff"/>
+  <ellipse cx="38" cy="54" rx="6" ry="4" fill="#ff9ec4" opacity=".8"/>
+  <ellipse cx="84" cy="54" rx="6" ry="4" fill="#ff9ec4" opacity=".8"/>
+  <path d="M50 56 Q61 66 72 56" stroke="#1d5c33" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="86" y="62" width="7" height="26" rx="3.5" transform="rotate(-24 89 75)" fill="#8b3dff"/>
+  <circle cx="98" cy="58" r="9" fill="#2b2b3d"/>
+  <circle cx="98" cy="58" r="9" fill="none" stroke="#00c2ff" stroke-width="2.5"/>
+</svg></div>
+</div>
+<div class="dino-canto dino-canto-esq" aria-hidden="true"><div class="dino-selo pequeno"><svg viewBox="0 0 120 120" class="dino-svg" aria-hidden="true">
+  <ellipse cx="60" cy="86" rx="34" ry="28" fill="#3ecf6e"/>
+  <ellipse cx="60" cy="94" rx="20" ry="18" fill="#fff3d6"/>
+  <circle cx="60" cy="44" r="30" fill="#3ecf6e"/>
+  <path d="M42 22 L50 8 L58 20 Z" fill="#ffd60a"/>
+  <path d="M58 18 L68 4 L74 18 Z" fill="#ffd60a"/>
+  <path d="M74 22 L84 12 L86 26 Z" fill="#ffd60a"/>
+  <circle cx="48" cy="42" r="8" fill="#fff"/>
+  <circle cx="74" cy="42" r="8" fill="#fff"/>
+  <circle cx="49" cy="43" r="4.5" fill="#3a2410"/>
+  <circle cx="75" cy="43" r="4.5" fill="#3a2410"/>
+  <circle cx="51" cy="41" r="1.6" fill="#fff"/>
+  <circle cx="77" cy="41" r="1.6" fill="#fff"/>
+  <ellipse cx="38" cy="54" rx="6" ry="4" fill="#ff9ec4" opacity=".8"/>
+  <ellipse cx="84" cy="54" rx="6" ry="4" fill="#ff9ec4" opacity=".8"/>
+  <path d="M50 56 Q61 66 72 56" stroke="#1d5c33" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="86" y="62" width="7" height="26" rx="3.5" transform="rotate(-24 89 75)" fill="#8b3dff"/>
+  <circle cx="98" cy="58" r="9" fill="#2b2b3d"/>
+  <circle cx="98" cy="58" r="9" fill="none" stroke="#00c2ff" stroke-width="2.5"/>
+</svg></div></div>
+
 
 <header class="topo">
   <h1 class="logo">🎤 Karaokê <span>do Sam</span></h1>
@@ -120,6 +165,7 @@
   <div id="nota-numero" class="nota-numero">0</div>
   <div id="nota-estrelas" class="nota-estrelas"></div>
   <p id="nota-elogio" class="nota-elogio"></p>
+  <p id="nota-detalhe" class="nota-detalhe"></p>
   <div class="controles">
     <button id="btn-nota-proxima" class="btn-grande destaque">⏭️ Próxima da fila</button>
     <button id="btn-nota-voltar" class="btn-grande">🎵 Escolher outra música</button>

@@ -11,7 +11,7 @@ const CATEGORIAS = {
   "🥁 Pagode": [
     ["Caraca Muleque", "Thiaguinho"], ["Falta Você", "Thiaguinho"],
     ["Deixa Acontecer", "Grupo Revelação"], ["Tá Vendo Aquela Lua", "Exaltasamba"],
-    ["Me Apaixonei Pela Pessoa Errada", "Exaltasamba"], ["Telegrama", "Zeca Pagodinho"]
+    ["Me Apaixonei Pela Pessoa Errada", "Exaltasamba"], ["Telegrama", "Zeca Baleiro"]
   ],
   "🪗 Forró": [
     ["Camarote", "Wesley Safadão"], ["Ar Condicionado no 15", "Wesley Safadão"],
@@ -63,13 +63,19 @@ const db = {
   },
   async criarPerfil(nome, foto) {
     const p = { id: novoId(), name: nome, photo_url: foto, total_points: 0, best_score: 0, created_at: new Date().toISOString() };
-    if (sb) { const { data } = await sb.from("profiles").insert({ name: nome, photo_url: foto }).select().single(); return data; }
+    if (sb) {
+      const { data, error } = await sb.from("profiles").insert({ name: nome, photo_url: foto }).select().single();
+      if (error || !data) throw new Error("Não consegui criar o perfil. Confira a internet e tente de novo.");
+      return data;
+    }
     const lista = local.ler("profiles", []); lista.push(p); local.gravar("profiles", lista); return p;
   },
   async registrarNota(perfil, musica, artista, nota) {
     if (sb) {
-      await sb.from("performances").insert({ profile_id: perfil.id, song: musica, artist: artista, score: nota });
-      const { data } = await sb.from("profiles").select("*").eq("id", perfil.id).single();
+      const { error: erroNota } = await sb.from("performances").insert({ profile_id: perfil.id, song: musica, artist: artista, score: nota });
+      if (erroNota) throw new Error("Não consegui salvar a nota. Confira a internet.");
+      const { data, error } = await sb.from("profiles").select("*").eq("id", perfil.id).single();
+      if (error || !data) throw new Error("Não consegui ler os pontos do perfil.");
       const total = (data.total_points || 0) + nota;
       const melhor = Math.max(data.best_score || 0, nota);
       await sb.from("profiles").update({ total_points: total, best_score: melhor }).eq("id", perfil.id);
@@ -117,8 +123,11 @@ const db = {
   },
   async favoritar(perfil, musica, artista) {
     const f = { id: novoId(), profile_id: perfil.id, song: musica, artist: artista };
+    const existentes = await db.favoritas(perfil);
+    if (existentes.some(x => x.song === musica && (x.artist || "") === (artista || ""))) return false;
     if (sb) await sb.from("favorites").insert({ profile_id: perfil.id, song: musica, artist: artista });
     else { const l = local.ler("favorites", []); l.push(f); local.gravar("favorites", l); }
+    return true;
   }
 };
 
@@ -134,6 +143,10 @@ let playerYT = null;         // YouTube IFrame Player
 let videosResolvidos = [];   // [{id, titulo}] da música atual
 let indiceVideo = 0;
 let sessaoPalco = 0;         // evita corrida ao trocar de música rápido
+let maiorPosicao = 0;        // maior ponto alcançado no vídeo (segundos)
+let duracaoVideo = 0;        // duração do vídeo atual (segundos)
+let relogioPalco = null;     // acompanha o tempo cantado
+let notaRegistrada = false;  // evita nota duplicada clicando 2x
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -147,6 +160,10 @@ function fotoHtml(perfil, pequena) {
 }
 const perfilPorId = id => perfisCache.find(p => p.id === id);
 
+function dinoFala(texto) {
+  const balao = $("dino-balao");
+  if (balao) balao.textContent = texto;
+}
 function mostrarTela(id) {
   ["tela-perfis", "tela-principal", "tela-palco", "tela-nota"].forEach(t => $(t).hidden = t !== id);
   const foco = document.querySelector(`#${id} button, #${id} input`);
@@ -168,6 +185,7 @@ async function carregarPerfis() {
 }
 function entrar(perfil) {
   eu = perfil;
+  dinoFala(`Bora cantar, ${perfil.name}? 🎤`);
   $("perfil-atual").innerHTML = `${fotoHtml(eu, true)} ${esc(eu.name)} <span class="pontos">⭐ ${eu.total_points || 0}</span>`;
   mostrarTela("tela-principal");
   atualizarTudo();
@@ -199,7 +217,7 @@ function cartaoMusica(musica, artista) {
   const fila = document.createElement("button"); fila.textContent = "📋 Fila";
   fila.onclick = async () => { await db.entrarNaFila(eu, musica, artista); atualizarFila(); alert(`"${musica}" entrou na fila!`); };
   const fav = document.createElement("button"); fav.textContent = "❤️";
-  fav.onclick = async () => { await db.favoritar(eu, musica, artista); atualizarFavoritas(); alert("Salva nas suas favoritas!"); };
+  fav.onclick = async () => { const nova = await db.favoritar(eu, musica, artista); atualizarFavoritas(); alert(nova ? "Salva nas suas favoritas!" : "Essa já está nas suas favoritas!"); };
   div.append(cantar, fila, fav);
   return div;
 }
@@ -229,26 +247,62 @@ async function buscarJson(url, timeoutMs = 6000) {
     return await resposta.json();
   } finally { clearTimeout(timer); }
 }
-function pontuarResultado(titulo, duracao) {
-  const t = (titulo || "").toLowerCase();
+const semAcento = texto => (texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/* Artistas famosos: se o título traz outro artista e NÃO traz o certo,
+   provavelmente é versão de outra pessoa (ex.: Infiel da Sandy). */
+const OUTROS_ARTISTAS = ["sandy", "maiara", "maraisa", "simone", "simaria", "anitta", "luisa sonza",
+  "ludmilla", "pabllo vittar", "ze neto", "cristiano araujo", "jorge e mateus", "matheus e kauan",
+  "henrique e juliano", "marilia mendonca", "luan santana", "gusttavo lima", "wesley safadao",
+  "thiaguinho", "zeca pagodinho", "zeca baleiro", "ivete sangalo", "claudia leitte", "joao gomes",
+  "ze vaqueiro", "baroes da pisadinha", "felipe amorim", "ana castela", "luan pereira", "daniel",
+  "leonardo", "bruno e marrone", "chitaozinho", "xororo", "roberto carlos", "caetano veloso",
+  "gilberto gil", "luiz gonzaga", "skank", "legiao urbana", "titas", "cazuza", "kid abelha",
+  "marisa monte", "melim", "exaltasamba", "grupo revelacao", "davi sacer", "fernandinho"];
+function pontuarResultado(resultado, musica, artista) {
+  const t = semAcento(resultado.titulo);
+  const canal = semAcento(resultado.canal);
   let pontos = 0;
   if (/karaok|karaoke/.test(t)) pontos += 50;
   if (/playback|instrumental|sem voz/.test(t)) pontos += 25;
   if (/letra|lyric/.test(t)) pontos += 15;
   if (/oficial|official|clipe/.test(t)) pontos -= 20;
+  if (/cover/.test(t)) pontos -= 25;
+  if (/sequencia|medley|playlist|so as melhores|top \d+|mix /.test(t)) pontos -= 35;
+  const duracao = resultado.duracao || 0;
   if (duracao >= 60 && duracao <= 480) pontos += 20;
   else if (duracao > 0) pontos -= 30;
+  // O artista certo no título/canal é o que mais importa
+  const artistaNorm = semAcento(artista).trim();
+  if (artistaNorm) {
+    const palavras = artistaNorm.split(/\s+/).filter(p => p.length > 2 && !["e", "de", "do", "da", "em"].includes(p));
+    const noTitulo = palavras.filter(p => t.includes(p)).length;
+    const noCanal = palavras.filter(p => canal.includes(p)).length;
+    if (t.includes(artistaNorm)) pontos += 120;
+    else if (palavras.length && noTitulo === palavras.length) pontos += 100;
+    else pontos += noTitulo * 30;
+    if (noCanal) pontos += 30;
+    const temArtistaCerto = noTitulo > 0 || noCanal > 0;
+    if (!temArtistaCerto) {
+      pontos -= 60;
+      const outro = OUTROS_ARTISTAS.find(nome => t.includes(nome) && !artistaNorm.includes(nome));
+      if (outro) pontos -= 80; // versão de outro cantor famoso
+    }
+  }
+  // Título da música presente também ajuda
+  const musicaNorm = semAcento(musica).trim();
+  if (musicaNorm && t.includes(musicaNorm)) pontos += 90;
+  else if (musicaNorm) pontos -= 70; // outra música do mesmo artista não serve
   return pontos;
 }
-function ordenarResultados(lista) {
+function ordenarResultados(lista, musica, artista) {
   const vistos = new Set();
   return lista
     .filter(v => v.id && !vistos.has(v.id) && vistos.add(v.id))
-    .sort((a, b) => pontuarResultado(b.titulo, b.duracao) - pontuarResultado(a.titulo, a.duracao))
+    .sort((a, b) => pontuarResultado(b, musica, artista) - pontuarResultado(a, musica, artista))
     .slice(0, 8);
 }
 async function resolverVideos(musica, artista) {
-  const chaveCache = "video_" + (artista + " " + musica).toLowerCase().trim();
+  const chaveCache = "video2_" + (artista + " " + musica).toLowerCase().trim();
   const emCache = local.ler(chaveCache, null);
   if (Array.isArray(emCache) && emCache.length) return emCache;
   const busca = encodeURIComponent(`${artista || ""} ${musica} karaokê letra`.trim());
@@ -259,8 +313,8 @@ async function resolverVideos(musica, artista) {
         .filter(i => i.type === "stream" || (i.url || "").includes("watch?v="))
         .map(i => ({
           id: (i.url || "").split("v=")[1]?.split("&")[0],
-          titulo: i.title, duracao: i.duration || 0
-        })));
+          titulo: i.title, duracao: i.duration || 0, canal: i.uploaderName || ""
+        })), musica, artista);
       if (lista.length) { local.gravar(chaveCache, lista); return lista; }
     } catch { /* tenta a próxima instância */ }
   }
@@ -268,7 +322,7 @@ async function resolverVideos(musica, artista) {
     try {
       const dados = await buscarJson(`${base}/api/v1/search?q=${busca}&type=video`);
       const lista = ordenarResultados((Array.isArray(dados) ? dados : [])
-        .map(i => ({ id: i.videoId, titulo: i.title, duracao: i.lengthSeconds || 0 })));
+        .map(i => ({ id: i.videoId, titulo: i.title, duracao: i.lengthSeconds || 0, canal: i.author || "" })), musica, artista);
       if (lista.length) { local.gravar(chaveCache, lista); return lista; }
     } catch { /* tenta a próxima instância */ }
   }
@@ -290,8 +344,21 @@ function carregarApiYT() {
 }
 function pararPlayer() {
   sessaoPalco++;
+  clearInterval(relogioPalco); relogioPalco = null;
   if (playerYT) { try { playerYT.destroy(); } catch { /* já destruído */ } playerYT = null; }
   $("player").innerHTML = "";
+}
+function acompanharTempo(sessao) {
+  clearInterval(relogioPalco);
+  relogioPalco = setInterval(() => {
+    if (sessao !== sessaoPalco || !playerYT || !playerYT.getCurrentTime) return;
+    try {
+      const posicao = playerYT.getCurrentTime() || 0;
+      const duracao = playerYT.getDuration() || 0;
+      if (duracao > 0) duracaoVideo = duracao;
+      if (posicao > maiorPosicao) maiorPosicao = posicao;
+    } catch { /* player ainda carregando */ }
+  }, 1000);
 }
 async function tocarVideoAtual(sessao) {
   const video = videosResolvidos[indiceVideo];
@@ -306,7 +373,15 @@ async function tocarVideoAtual(sessao) {
     videoId: video.id,
     playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, fs: 1 },
     events: {
-      onReady: evento => { if (sessao === sessaoPalco) evento.target.playVideo(); },
+      onReady: evento => {
+        if (sessao !== sessaoPalco) return;
+        evento.target.playVideo();
+        acompanharTempo(sessao);
+      },
+      onStateChange: evento => {
+        // Vídeo acabou = cantou até o fim, nota automática
+        if (sessao === sessaoPalco && evento.data === YT.PlayerState.ENDED) terminarEVerNota();
+      },
       onError: evento => {
         // 100/101/150: vídeo removido ou incorporação bloqueada -> próximo resultado
         if (sessao !== sessaoPalco) return;
@@ -317,6 +392,8 @@ async function tocarVideoAtual(sessao) {
           indiceVideo++;
           tocarVideoAtual(sessao);
         } else {
+          // Nenhuma versão tocou: limpa o cache pra buscar de novo na próxima
+          if (tocando) localStorage.removeItem("karaoke_video2_" + ((tocando.artista || "") + " " + tocando.musica).toLowerCase().trim());
           $("player").innerHTML = '<p class="vazio">Essa versão não deixou tocar dentro do app. 😢<br>Escolha outra música.</p>';
         }
       }
@@ -326,6 +403,8 @@ async function tocarVideoAtual(sessao) {
 async function cantarMusica(musica, artista, perfil) {
   tocando = { musica, artista, perfil };
   pausado = false;
+  maiorPosicao = 0; duracaoVideo = 0; notaRegistrada = false;
+  dinoFala(`Solta a voz, ${perfil.name}! 🎤 Canta até o fim pra nota ser alta!`);
   $("palco-titulo").textContent = musica;
   $("palco-cantor").innerHTML = `🎤 ${esc(perfil.name)} ${artista ? "• " + esc(artista) : ""}`;
   pararPlayer();
@@ -359,16 +438,48 @@ async function proximaDaFila() {
   cantarMusica(item.song, item.artist, perfilPorId(item.profile_id) || eu);
 }
 async function terminarEVerNota() {
-  if (!tocando) return;
-  const nota = 55 + Math.floor(Math.random() * 46); // 55 a 100, diversão garantida
+  if (!tocando || notaRegistrada) return;
+  notaRegistrada = true;
+  // Quanto da música foi cantado de verdade (tempo no player)
+  let fracao = 0;
+  try {
+    if (playerYT && playerYT.getDuration) {
+      const duracao = playerYT.getDuration() || duracaoVideo;
+      const posicao = Math.max(maiorPosicao, playerYT.getCurrentTime() || 0);
+      if (duracao > 0) fracao = Math.min(1, posicao / duracao);
+    } else if (duracaoVideo > 0) {
+      fracao = Math.min(1, maiorPosicao / duracaoVideo);
+    }
+  } catch { /* sem player, fração fica 0 */ }
+  const porcentagem = Math.round(fracao * 100);
   const cantor = tocando.perfil;
-  const atualizado = await db.registrarNota(cantor, tocando.musica, tocando.artista, nota);
-  if (cantor.id === eu.id) { eu = atualizado; entrarSemTrocarTela(); }
-  perfisCache = await db.perfis();
   pararPlayer();
   $("nota-cantor").innerHTML = `${fotoHtml(cantor, true)} ${esc(cantor.name)} cantou "${esc(tocando.musica)}"`;
+  if (fracao < 0.3) {
+    // Parou cedo demais: sem pontos, sem confete
+    $("nota-numero").textContent = "0";
+    $("nota-estrelas").textContent = "🎤";
+    $("nota-elogio").textContent = "Você parou cedo demais! 😅";
+    $("nota-detalhe").textContent = `Você cantou só ${porcentagem}% da música. Cante pelo menos 30% pra valer pontos, e até o fim pra nota ser alta!`;
+    dinoFala("Opa, parou no comecinho! Canta mais um pouco da próxima! 🦖");
+    mostrarTela("tela-nota");
+    return;
+  }
+  // Nota cheia só cantando até perto do fim: a base é sorteada,
+  // mas multiplicada pelo quanto da música foi cantado.
+  const base = 70 + Math.floor(Math.random() * 31); // 70 a 100
+  const nota = Math.max(10, Math.round(base * (0.35 + 0.65 * fracao)));
+  try {
+    const atualizado = await db.registrarNota(cantor, tocando.musica, tocando.artista, nota);
+    if (cantor.id === eu.id) { eu = atualizado; entrarSemTrocarTela(); }
+  } catch (erro) {
+    alert(erro.message || "Não consegui salvar a nota.");
+  }
+  perfisCache = await db.perfis();
   $("nota-estrelas").textContent = "⭐".repeat(Math.max(1, Math.round(nota / 20)));
   $("nota-elogio").textContent = (ELOGIOS.find(([min]) => nota >= min) || ELOGIOS.at(-1))[1];
+  $("nota-detalhe").textContent = `Você cantou ${porcentagem}% da música e ganhou +${nota} pontos! 🎉`;
+  dinoFala(nota >= 85 ? "Uau! Que show! 👏🦖" : "Muito bem! Bora pra próxima? 🦖");
   mostrarTela("tela-nota");
   animarNota(nota);
   soltarConfetes();
@@ -449,7 +560,14 @@ async function atualizarFavoritas() {
   favs.forEach(f => grade.appendChild(cartaoMusica(f.song, f.artist)));
   area.appendChild(grade);
 }
-async function atualizarAoVivo() { if (eu) { await atualizarFila(); await atualizarMural(); } }
+async function atualizarAoVivo() {
+  if (!eu) return;
+  perfisCache = await db.perfis();
+  const meuAtualizado = perfilPorId(eu.id);
+  if (meuAtualizado) { eu = meuAtualizado; entrarSemTrocarTela(); }
+  await atualizarFila();
+  await atualizarMural();
+}
 async function atualizarTudo() {
   await atualizarFila(); await atualizarRanking(); await atualizarMural(); await atualizarFavoritas();
 }
@@ -488,10 +606,15 @@ function ligarEventos() {
     evento.preventDefault();
     const nome = $("novo-nome").value.trim();
     if (!nome) return;
-    const perfil = await db.criarPerfil(nome, fotoBase64 || avatarEscolhido);
-    $("form-perfil").hidden = true; $("novo-nome").value = ""; fotoBase64 = null;
-    await carregarPerfis();
-    entrar(perfil);
+    try {
+      const perfil = await db.criarPerfil(nome, fotoBase64 || avatarEscolhido);
+      $("form-perfil").hidden = true; $("novo-nome").value = ""; fotoBase64 = null;
+      await carregarPerfis();
+      entrar(perfil);
+      dinoFala(`Prazer, ${perfil.name}! Escolhe uma música e solta a voz! 🦖`);
+    } catch (erro) {
+      alert(erro.message || "Não consegui criar o perfil. Tente de novo.");
+    }
   };
   document.querySelectorAll(".aba[data-aba]").forEach(aba => {
     aba.onclick = () => {
