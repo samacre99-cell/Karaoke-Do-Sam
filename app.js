@@ -130,6 +130,10 @@ let fotoBase64 = null;
 let tocando = null;          // {musica, artista, perfil}
 let pausado = false;
 let polling = null;
+let playerYT = null;         // YouTube IFrame Player
+let videosResolvidos = [];   // [{id, titulo}] da música atual
+let indiceVideo = 0;
+let sessaoPalco = 0;         // evita corrida ao trocar de música rápido
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -201,29 +205,148 @@ function cartaoMusica(musica, artista) {
 }
 
 /* ---------- palco ---------- */
-function cantarMusica(musica, artista, perfil) {
+/* Resolução da versão karaokê sem chave de API:
+   busca em instâncias públicas do Piped/Invidious (do navegador do
+   usuário) e toca o vídeo real embutido via YouTube IFrame API.
+   O antigo embed de busca (listType=search) foi descontinuado. */
+const INSTANCIAS_PIPED = [
+  "https://api.piped.private.coffee",
+  "https://pipedapi.ducks.party",
+  "https://pipedapi.kavin.rocks",
+  "https://pipedapi.leptons.xyz"
+];
+const INSTANCIAS_INVIDIOUS = [
+  "https://inv.nadeko.net",
+  "https://invidious.nerdvpn.de",
+  "https://yewtu.be"
+];
+async function buscarJson(url, timeoutMs = 6000) {
+  const controle = new AbortController();
+  const timer = setTimeout(() => controle.abort(), timeoutMs);
+  try {
+    const resposta = await fetch(url, { signal: controle.signal });
+    if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+    return await resposta.json();
+  } finally { clearTimeout(timer); }
+}
+function pontuarResultado(titulo, duracao) {
+  const t = (titulo || "").toLowerCase();
+  let pontos = 0;
+  if (/karaok|karaoke/.test(t)) pontos += 50;
+  if (/playback|instrumental|sem voz/.test(t)) pontos += 25;
+  if (/letra|lyric/.test(t)) pontos += 15;
+  if (/oficial|official|clipe/.test(t)) pontos -= 20;
+  if (duracao >= 60 && duracao <= 480) pontos += 20;
+  else if (duracao > 0) pontos -= 30;
+  return pontos;
+}
+function ordenarResultados(lista) {
+  const vistos = new Set();
+  return lista
+    .filter(v => v.id && !vistos.has(v.id) && vistos.add(v.id))
+    .sort((a, b) => pontuarResultado(b.titulo, b.duracao) - pontuarResultado(a.titulo, a.duracao))
+    .slice(0, 8);
+}
+async function resolverVideos(musica, artista) {
+  const chaveCache = "video_" + (artista + " " + musica).toLowerCase().trim();
+  const emCache = local.ler(chaveCache, null);
+  if (Array.isArray(emCache) && emCache.length) return emCache;
+  const busca = encodeURIComponent(`${artista || ""} ${musica} karaokê letra`.trim());
+  for (const base of INSTANCIAS_PIPED) {
+    try {
+      const dados = await buscarJson(`${base}/search?q=${busca}&filter=videos`);
+      const lista = ordenarResultados((dados.items || [])
+        .filter(i => i.type === "stream" || (i.url || "").includes("watch?v="))
+        .map(i => ({
+          id: (i.url || "").split("v=")[1]?.split("&")[0],
+          titulo: i.title, duracao: i.duration || 0
+        })));
+      if (lista.length) { local.gravar(chaveCache, lista); return lista; }
+    } catch { /* tenta a próxima instância */ }
+  }
+  for (const base of INSTANCIAS_INVIDIOUS) {
+    try {
+      const dados = await buscarJson(`${base}/api/v1/search?q=${busca}&type=video`);
+      const lista = ordenarResultados((Array.isArray(dados) ? dados : [])
+        .map(i => ({ id: i.videoId, titulo: i.title, duracao: i.lengthSeconds || 0 })));
+      if (lista.length) { local.gravar(chaveCache, lista); return lista; }
+    } catch { /* tenta a próxima instância */ }
+  }
+  return [];
+}
+let promessaApiYT = null;
+function carregarApiYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (!promessaApiYT) {
+    promessaApiYT = new Promise(resolve => {
+      const anterior = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (anterior) anterior(); resolve(); };
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(script);
+    });
+  }
+  return promessaApiYT;
+}
+function pararPlayer() {
+  sessaoPalco++;
+  if (playerYT) { try { playerYT.destroy(); } catch { /* já destruído */ } playerYT = null; }
+  $("player").innerHTML = "";
+}
+async function tocarVideoAtual(sessao) {
+  const video = videosResolvidos[indiceVideo];
+  if (!video) {
+    $("player").innerHTML = '<p class="vazio">Não achei uma versão karaokê dessa música agora. 😢<br>Tente outra música ou busque pelo nome do artista junto.</p>';
+    return;
+  }
+  await carregarApiYT();
+  if (sessao !== sessaoPalco) return;
+  $("player").innerHTML = '<div id="player-yt"></div>';
+  playerYT = new YT.Player("player-yt", {
+    videoId: video.id,
+    playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, fs: 1 },
+    events: {
+      onReady: evento => { if (sessao === sessaoPalco) evento.target.playVideo(); },
+      onError: evento => {
+        // 100/101/150: vídeo removido ou incorporação bloqueada -> próximo resultado
+        if (sessao !== sessaoPalco) return;
+        if ([100, 101, 150].includes(evento.data) && indiceVideo < videosResolvidos.length - 1) {
+          indiceVideo++;
+          tocarVideoAtual(sessao);
+        } else if (indiceVideo < videosResolvidos.length - 1) {
+          indiceVideo++;
+          tocarVideoAtual(sessao);
+        } else {
+          $("player").innerHTML = '<p class="vazio">Essa versão não deixou tocar dentro do app. 😢<br>Escolha outra música.</p>';
+        }
+      }
+    }
+  });
+}
+async function cantarMusica(musica, artista, perfil) {
   tocando = { musica, artista, perfil };
   pausado = false;
   $("palco-titulo").textContent = musica;
   $("palco-cantor").innerHTML = `🎤 ${esc(perfil.name)} ${artista ? "• " + esc(artista) : ""}`;
-  const busca = encodeURIComponent(`${musica} ${artista || ""} karaoke letra`);
-  // Busca embutida do YouTube: toca DENTRO do app, sem sair da página.
-  $("player").innerHTML =
-    `<iframe src="https://www.youtube.com/embed?listType=search&list=${busca}&autoplay=1&rel=0&modestbranding=1"
-      allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Karaokê"></iframe>`;
+  pararPlayer();
+  const sessao = sessaoPalco;
+  $("player").innerHTML = '<p class="vazio">🔎 Procurando a versão karaokê...</p>';
   $("overlay-pausa").classList.remove("pausado");
   $("overlay-pausa").textContent = "⏸️";
   $("btn-pausar").textContent = "⏸️ Pausar";
   mostrarTela("tela-palco");
   atualizarAoVivo();
+  videosResolvidos = await resolverVideos(musica, artista);
+  if (sessao !== sessaoPalco) return;
+  indiceVideo = 0;
+  tocarVideoAtual(sessao);
 }
 function alternarPausa() {
   // O overlay protege o vídeo: tocar na tela pausa/continua sem abrir o YouTube.
-  pausado = !pausado;
-  const iframe = document.querySelector("#player iframe");
-  if (iframe) iframe.contentWindow.postMessage(JSON.stringify({
-    event: "command", func: pausado ? "pauseVideo" : "playVideo", args: []
-  }), "*");
+  if (!playerYT || !playerYT.getPlayerState) return;
+  const estado = playerYT.getPlayerState();
+  pausado = estado === YT.PlayerState.PLAYING || estado === YT.PlayerState.BUFFERING;
+  if (pausado) playerYT.pauseVideo(); else playerYT.playVideo();
   $("overlay-pausa").classList.toggle("pausado", pausado);
   $("overlay-pausa").textContent = pausado ? "▶️" : "⏸️";
   $("btn-pausar").textContent = pausado ? "▶️ Continuar" : "⏸️ Pausar";
@@ -242,7 +365,7 @@ async function terminarEVerNota() {
   const atualizado = await db.registrarNota(cantor, tocando.musica, tocando.artista, nota);
   if (cantor.id === eu.id) { eu = atualizado; entrarSemTrocarTela(); }
   perfisCache = await db.perfis();
-  $("player").innerHTML = "";
+  pararPlayer();
   $("nota-cantor").innerHTML = `${fotoHtml(cantor, true)} ${esc(cantor.name)} cantou "${esc(tocando.musica)}"`;
   $("nota-estrelas").textContent = "⭐".repeat(Math.max(1, Math.round(nota / 20)));
   $("nota-elogio").textContent = (ELOGIOS.find(([min]) => nota >= min) || ELOGIOS.at(-1))[1];
@@ -401,7 +524,7 @@ function ligarEventos() {
   };
   $("btn-terminei").onclick = terminarEVerNota;
   $("btn-proxima").onclick = proximaDaFila;
-  $("btn-voltar").onclick = () => { $("player").innerHTML = ""; mostrarTela("tela-principal"); atualizarTudo(); };
+  $("btn-voltar").onclick = () => { pararPlayer(); mostrarTela("tela-principal"); atualizarTudo(); };
   $("btn-nota-proxima").onclick = proximaDaFila;
   $("btn-nota-voltar").onclick = () => { mostrarTela("tela-principal"); atualizarTudo(); };
   // Setas do controle remoto / teclado: mover o foco entre botões

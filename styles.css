@@ -93,6 +93,8 @@ input[type="text"], input[type="search"] {
 .palco-cantor { color: var(--amarelo); font-size: 26px; font-weight: bold; margin-bottom: 10px; }
 .video-wrap { position: relative; max-width: 1100px; margin: 0 auto; aspect-ratio: 16/9; background: #000; border-radius: 18px; overflow: hidden; border: 3px solid var(--roxo); box-shadow: 0 0 34px rgba(139,61,255,.6); }
 .video-wrap iframe { width: 100%; height: 100%; border: 0; }
+#player, #player-yt { width: 100%; height: 100%; }
+#player .vazio { padding: 40px 20px; text-align: center; }
 .overlay-pausa {
   position: absolute; inset: 0; background: transparent; border: none;
   color: transparent; font-size: 90px;
