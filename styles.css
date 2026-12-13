@@ -204,3 +204,56 @@ input:focus { border-color: var(--azul); box-shadow: 0 0 0 4px rgba(0, 194, 255,
 .confete { position: absolute; top: -20px; width: 14px; height: 20px; border-radius: 3px; animation: cair linear forwards; }
 @keyframes cair { to { transform: translateY(110vh) rotate(720deg); } }
 .vazio { color: var(--suave); font-size: 21px; margin: 14px 0; }
+
+/* ---------- PIN, dono e instalar ---------- */
+input[type="password"] {
+  width: 100%; padding: 16px; font-size: 26px; letter-spacing: 8px; border-radius: 16px;
+  border: 1.5px solid var(--vidro-borda); background: rgba(10, 5, 28, .72); color: #fff; margin-top: 6px;
+}
+.explica-pin { color: var(--suave); font-size: 17px; line-height: 1.45; margin: 4px 0 8px; }
+.perfil-card .cadeado { display: block; font-size: 17px; color: var(--suave); margin-top: 4px; font-weight: 700; }
+.instalar-area { margin-top: 22px; }
+.btn-discreto {
+  background: none; border: none; color: var(--suave); font-size: 16px;
+  text-decoration: underline; padding: 8px 6px; font-weight: 600;
+}
+.como-instalar p { margin: 10px 0; font-size: 19px; line-height: 1.5; }
+.rodape {
+  position: relative; z-index: 2; max-width: 1400px; margin: 34px auto 90px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.barra-dono {
+  background: linear-gradient(92deg, rgba(255, 179, 0, .28), rgba(255, 46, 136, .28));
+  border: 1.5px solid var(--amarelo); border-radius: 999px; padding: 8px 10px 8px 20px;
+  font-weight: 900; font-size: 18px; display: flex; align-items: center; gap: 8px;
+}
+.barra-dono[hidden] { display: none; }
+.barra-dono .btn-discreto { color: #fff; }
+.btn-admin {
+  background: rgba(255, 46, 88, .18); color: #ffb3c9; border: 1.5px solid rgba(255, 46, 88, .65);
+  border-radius: 999px; padding: 7px 14px; font-size: 16px; font-weight: 800; margin: 4px 0 0 6px;
+}
+.btn-admin.neutro { background: rgba(255, 214, 10, .14); color: #ffe08a; border-color: rgba(255, 214, 10, .6); }
+.modal-pin {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: rgba(4, 2, 14, .82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: 18px;
+}
+.modal-pin[hidden] { display: none; }
+.pin-caixa {
+  background: rgba(22, 13, 48, .96); border: 2px solid var(--vidro-borda); border-radius: 28px;
+  padding: 28px; width: min(430px, 100%); text-align: center; box-shadow: var(--sombra);
+  animation: tela-entra .3s ease both;
+}
+.pin-caixa h3 { margin: 0 0 6px; font-size: 30px; }
+.pin-subtitulo { color: var(--suave); font-size: 18px; line-height: 1.4; }
+.pin-pontos { font-size: 42px; letter-spacing: 14px; min-height: 56px; color: var(--amarelo); margin: 10px 0 2px; }
+.pin-erro { color: #ff8fab; font-weight: 800; font-size: 18px; margin: 6px 0; }
+.pin-teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 6px; }
+.pin-teclado button {
+  font-size: 34px; font-weight: 900; color: #fff; padding: 18px 0; border-radius: 18px;
+  background: var(--vidro); border: 1.5px solid var(--vidro-borda);
+}
+.pin-teclado button:active { transform: scale(.94); border-color: var(--rosa); }
+#pin-confirmar { background: linear-gradient(92deg, var(--rosa), var(--roxo)); border-color: transparent; }
+.pin-acoes { display: flex; justify-content: center; flex-wrap: wrap; }

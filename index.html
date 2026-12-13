@@ -4,6 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Karaokê do Sam 🎤</title>
+<meta name="description" content="Cante, pontue e apareça no ranking da família! Perfis com foto, fila, mural de comentários e o Dino como anfitrião.">
+<meta name="theme-color" content="#12082c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Karaokê do Sam">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Capa ao compartilhar o link (WhatsApp, redes sociais) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karaokê do Sam">
+<meta property="og:title" content="Karaokê do Sam 🎤">
+<meta property="og:description" content="Cante, pontue e apareça no ranking da família! Crie seu perfil com foto e solta a voz.">
+<meta property="og:url" content="https://karaoke-do-sam.vercel.app/">
+<meta property="og:image" content="https://karaoke-do-sam.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Karaokê do Sam 🎤">
+<meta name="twitter:description" content="Cante, pontue e apareça no ranking da família!">
+<meta name="twitter:image" content="https://karaoke-do-sam.vercel.app/og.png">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -67,6 +91,15 @@
   <h2>Quem vai cantar?</h2>
   <div id="lista-perfis" class="lista-perfis"></div>
   <button id="btn-novo-perfil" class="btn-grande">➕ Criar meu perfil</button>
+  <div class="instalar-area">
+    <button id="btn-instalar" class="btn" hidden>📲 Instalar o Karaokê</button>
+    <button id="btn-como-instalar" class="btn-discreto" type="button">Como instalar como aplicativo?</button>
+    <div id="como-instalar" class="cartao como-instalar" hidden>
+      <p><strong>📱 Android:</strong> toque no botão “Instalar o Karaokê” aqui em cima, ou no menu ⋮ do navegador escolha “Instalar aplicativo” / “Adicionar à tela inicial”.</p>
+      <p><strong>🍎 iPhone:</strong> abra no Safari, toque em Compartilhar (quadrado com seta) e depois em “Adicionar à Tela de Início”.</p>
+      <p><strong>📺 Android TV:</strong> abra este endereço no navegador da TV e adicione aos favoritos; se o navegador tiver “Adicionar à tela inicial”, ele vira um atalho com o Dino.</p>
+    </div>
+  </div>
 
   <form id="form-perfil" class="cartao" hidden>
     <h3>Novo perfil</h3>
@@ -78,6 +111,11 @@
     </label>
     <p class="ou">ou escolha um avatar:</p>
     <div id="avatares" class="avatares"></div>
+    <label>🔒 PIN de 4 números (opcional)
+      <input id="novo-pin" type="password" inputmode="numeric" autocomplete="off"
+             maxlength="4" pattern="[0-9]{4}" placeholder="Ex.: 1234">
+    </label>
+    <p class="explica-pin">Com PIN, ninguém entra no seu perfil sem saber os 4 números. Sem PIN, qualquer pessoa pode tocar no seu perfil e cantar no seu nome. Guarde bem: se esquecer, só o dono do Karaokê consegue ajudar.</p>
     <div class="linha-botoes">
       <button type="submit" class="btn-grande">Salvar perfil</button>
       <button type="button" id="cancelar-perfil" class="btn">Cancelar</button>
@@ -93,6 +131,7 @@
     <button class="aba" data-aba="ranking">🏆 Ranking</button>
     <button class="aba" data-aba="mural">💬 Mural</button>
     <button class="aba" data-aba="favoritas">❤️ Favoritas</button>
+    <button class="aba" id="btn-meu-pin">🔒 Meu PIN</button>
     <button class="aba" id="btn-trocar-perfil">👤 Trocar perfil</button>
   </nav>
 
@@ -171,6 +210,43 @@
     <button id="btn-nota-voltar" class="btn-grande">🎵 Escolher outra música</button>
   </div>
 </section>
+
+<!-- Rodapé discreto: modo dono -->
+<footer class="rodape">
+  <div id="barra-dono" class="barra-dono" hidden>
+    👑 Modo dono ativo
+    <button id="btn-sair-dono" class="btn-discreto" type="button">Sair do modo dono</button>
+  </div>
+  <button id="btn-sou-dono" class="btn-discreto" type="button">Sou o dono</button>
+</footer>
+
+<!-- Teclado numérico do PIN -->
+<div id="modal-pin" class="modal-pin" hidden role="dialog" aria-modal="true" aria-labelledby="pin-titulo">
+  <div class="pin-caixa">
+    <h3 id="pin-titulo">Digite seu PIN</h3>
+    <p id="pin-subtitulo" class="pin-subtitulo"></p>
+    <div id="pin-pontos" class="pin-pontos" aria-live="polite"></div>
+    <p id="pin-erro" class="pin-erro" hidden></p>
+    <div class="pin-teclado">
+      <button type="button" data-num="1">1</button>
+      <button type="button" data-num="2">2</button>
+      <button type="button" data-num="3">3</button>
+      <button type="button" data-num="4">4</button>
+      <button type="button" data-num="5">5</button>
+      <button type="button" data-num="6">6</button>
+      <button type="button" data-num="7">7</button>
+      <button type="button" data-num="8">8</button>
+      <button type="button" data-num="9">9</button>
+      <button type="button" id="pin-apagar" aria-label="Apagar">⌫</button>
+      <button type="button" data-num="0">0</button>
+      <button type="button" id="pin-confirmar" aria-label="Confirmar">✔️</button>
+    </div>
+    <div class="linha-botoes pin-acoes">
+      <button type="button" id="pin-extra" class="btn" hidden></button>
+      <button type="button" id="pin-cancelar" class="btn">Cancelar</button>
+    </div>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>

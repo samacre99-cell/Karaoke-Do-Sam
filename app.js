@@ -56,19 +56,89 @@ const local = {
 };
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : "id" + Date.now() + Math.random());
 
+/* ---------- PIN e senha do dono: só hash, nunca o número puro ---------- */
+async function sha256Hex(texto) {
+  const dados = new TextEncoder().encode(texto);
+  const resumo = await crypto.subtle.digest("SHA-256", dados);
+  return [...new Uint8Array(resumo)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const hashPin = (pin, perfilId) => sha256Hex(`karaoke-pin:${perfilId}:${pin}`);
+const hashSenhaDono = pin => sha256Hex(`karaoke-do-sam-admin:${pin}`);
+let donoAtivo = sessionStorage.getItem("karaoke_dono") === "1";
+
 const db = {
   async perfis() {
     if (sb) { const { data } = await sb.from("profiles").select("*").order("created_at"); return data || []; }
     return local.ler("profiles", []);
   },
-  async criarPerfil(nome, foto) {
-    const p = { id: novoId(), name: nome, photo_url: foto, total_points: 0, best_score: 0, created_at: new Date().toISOString() };
+  async criarPerfil(nome, foto, pin) {
+    const p = { id: novoId(), name: nome, photo_url: foto, total_points: 0, best_score: 0, pin_hash: null, created_at: new Date().toISOString() };
     if (sb) {
       const { data, error } = await sb.from("profiles").insert({ name: nome, photo_url: foto }).select().single();
       if (error || !data) throw new Error("Não consegui criar o perfil. Confira a internet e tente de novo.");
+      if (pin) {
+        // Guarda só o hash do PIN (com o id do perfil de tempero/salt)
+        const hash = await hashPin(pin, data.id);
+        const { error: erroPin } = await sb.from("profiles").update({ pin_hash: hash }).eq("id", data.id);
+        if (erroPin) {
+          // Coluna pin_hash ainda não existe no banco: perfil criado sem PIN
+          return { ...data, pinNaoSalvo: true };
+        }
+        return { ...data, pin_hash: hash };
+      }
       return data;
     }
+    if (pin) p.pin_hash = await hashPin(pin, p.id);
     const lista = local.ler("profiles", []); lista.push(p); local.gravar("profiles", lista); return p;
+  },
+  async definirPin(perfil, pin) {
+    // pin = 4 números para definir/trocar, ou null para tirar o PIN
+    const hash = pin ? await hashPin(pin, perfil.id) : null;
+    if (sb) {
+      const { error } = await sb.from("profiles").update({ pin_hash: hash }).eq("id", perfil.id);
+      if (error) throw new Error("O PIN ainda não está ativado no banco de dados. Avise o dono do Karaokê.");
+    } else {
+      const lista = local.ler("profiles", []);
+      const euLocal = lista.find(p => p.id === perfil.id);
+      if (euLocal) { euLocal.pin_hash = hash; local.gravar("profiles", lista); }
+    }
+    return { ...perfil, pin_hash: hash };
+  },
+  /* ----- modo dono ----- */
+  async apagarComentario(comentarioId) {
+    if (sb) {
+      const { error } = await sb.from("comments").delete().eq("id", comentarioId);
+      if (error) throw new Error("Não consegui apagar o comentário.");
+    } else {
+      local.gravar("comments", local.ler("comments", []).filter(c => c.id !== comentarioId));
+      local.gravar("reactions", local.ler("reactions", []).filter(r => r.comment_id !== comentarioId));
+    }
+  },
+  async apagarPerfil(perfilId) {
+    if (sb) {
+      const { error } = await sb.from("profiles").delete().eq("id", perfilId);
+      if (error) throw new Error("Não consegui apagar o perfil.");
+    } else {
+      local.gravar("profiles", local.ler("profiles", []).filter(p => p.id !== perfilId));
+    }
+  },
+  async removerItemFila(itemId) {
+    if (sb) {
+      const { error } = await sb.from("queue_items").delete().eq("id", itemId);
+      if (error) throw new Error("Não consegui tirar da fila.");
+    } else {
+      local.gravar("queue", local.ler("queue", []).filter(q => q.id !== itemId));
+    }
+  },
+  async zerarPontos(perfilId) {
+    if (sb) {
+      const { error } = await sb.from("profiles").update({ total_points: 0, best_score: 0 }).eq("id", perfilId);
+      if (error) throw new Error("Não consegui zerar os pontos.");
+    } else {
+      const lista = local.ler("profiles", []);
+      const p = lista.find(x => x.id === perfilId);
+      if (p) { p.total_points = 0; p.best_score = 0; local.gravar("profiles", lista); }
+    }
   },
   async registrarNota(perfil, musica, artista, nota) {
     if (sb) {
@@ -178,10 +248,13 @@ async function carregarPerfis() {
   perfisCache.forEach(p => {
     const b = document.createElement("button");
     b.className = "perfil-card";
-    b.innerHTML = `${fotoHtml(p)}<br>${esc(p.name)}<span class="pontos">⭐ ${p.total_points || 0} pontos</span>`;
-    b.onclick = () => entrar(p);
+    b.innerHTML = `${fotoHtml(p)}<br>${esc(p.name)}<span class="pontos">⭐ ${p.total_points || 0} pontos</span>` +
+      (p.pin_hash ? '<span class="cadeado">🔒 com PIN</span>' : "") +
+      (donoAtivo ? `<span class="btn-admin" data-admin="apagar-perfil" data-id="${p.id}" data-nome="${esc(p.name)}">🗑️ Apagar perfil</span>` : "");
+    b.onclick = () => tentarEntrar(p);
     lista.appendChild(b);
   });
+  ligarBotoesAdmin();
 }
 function entrar(perfil) {
   eu = perfil;
@@ -191,6 +264,165 @@ function entrar(perfil) {
   atualizarTudo();
   clearInterval(polling);
   polling = setInterval(atualizarAoVivo, 8000);
+}
+async function tentarEntrar(perfil) {
+  if (!perfil.pin_hash) { entrar(perfil); return; }
+  pedirPin({
+    titulo: `🔒 Olá, ${perfil.name}!`,
+    subtitulo: "Digite seu PIN de 4 números para entrar no seu perfil.",
+    aoConfirmar: async pin => {
+      if (await hashPin(pin, perfil.id) === perfil.pin_hash) { fecharPin(); entrar(perfil); }
+      else mostrarErroPin("PIN errado. Tente de novo.");
+    }
+  });
+}
+
+/* ---------- teclado numérico do PIN ---------- */
+let pinAtual = "";
+let pinConfig = null;
+function pedirPin(config) {
+  // config: {titulo, subtitulo, tamanhoMaximo (4 ou 8), aoConfirmar,
+  //          textoExtra + aoExtra (botão opcional, ex.: tirar o PIN)}
+  pinConfig = { tamanhoMaximo: 4, ...config };
+  pinAtual = "";
+  $("pin-titulo").textContent = config.titulo;
+  $("pin-subtitulo").textContent = config.subtitulo || "";
+  $("pin-erro").hidden = true;
+  const extra = $("pin-extra");
+  extra.hidden = !config.textoExtra;
+  extra.textContent = config.textoExtra || "";
+  desenharPontosPin();
+  $("modal-pin").hidden = false;
+  const primeira = document.querySelector('.pin-teclado button[data-num="1"]');
+  if (primeira) primeira.focus();
+}
+function desenharPontosPin() {
+  const total = pinConfig && pinConfig.tamanhoMaximo === 4 ? 4 : Math.max(4, pinAtual.length);
+  $("pin-pontos").textContent =
+    "●".repeat(pinAtual.length) + "○".repeat(Math.max(0, total - pinAtual.length));
+}
+function mostrarErroPin(texto) {
+  pinAtual = "";
+  desenharPontosPin();
+  const erro = $("pin-erro");
+  erro.textContent = texto;
+  erro.hidden = false;
+}
+function fecharPin() {
+  $("modal-pin").hidden = true;
+  pinAtual = "";
+  pinConfig = null;
+}
+async function confirmarPin() {
+  if (!pinConfig) return;
+  if (pinConfig.tamanhoMaximo === 4 && pinAtual.length !== 4) {
+    mostrarErroPin("Digite os 4 números do PIN.");
+    return;
+  }
+  if (pinAtual.length < 4) {
+    mostrarErroPin("Digite pelo menos 4 números.");
+    return;
+  }
+  await pinConfig.aoConfirmar(pinAtual);
+}
+function ligarTecladoPin() {
+  document.querySelectorAll(".pin-teclado button[data-num]").forEach(b => {
+    b.onclick = () => {
+      if (!pinConfig || pinAtual.length >= pinConfig.tamanhoMaximo) return;
+      pinAtual += b.dataset.num;
+      $("pin-erro").hidden = true;
+      desenharPontosPin();
+      if (pinConfig.tamanhoMaximo === 4 && pinAtual.length === 4) confirmarPin();
+    };
+  });
+  $("pin-apagar").onclick = () => { pinAtual = pinAtual.slice(0, -1); desenharPontosPin(); };
+  $("pin-confirmar").onclick = confirmarPin;
+  $("pin-cancelar").onclick = fecharPin;
+  $("pin-extra").onclick = () => { if (pinConfig && pinConfig.aoExtra) pinConfig.aoExtra(); };
+  document.addEventListener("keydown", evento => {
+    if ($("modal-pin").hidden) return;
+    if (/^[0-9]$/.test(evento.key)) {
+      const b = document.querySelector(`.pin-teclado button[data-num="${evento.key}"]`);
+      if (b) b.click();
+    } else if (evento.key === "Backspace") $("pin-apagar").click();
+    else if (evento.key === "Enter") confirmarPin();
+    else if (evento.key === "Escape") fecharPin();
+  });
+}
+
+/* ---------- modo dono ---------- */
+function atualizarBarraDono() {
+  $("barra-dono").hidden = !donoAtivo;
+  $("btn-sou-dono").hidden = donoAtivo;
+}
+async function redesenharComDono() {
+  atualizarBarraDono();
+  await carregarPerfis();
+  if (eu) await atualizarTudo();
+}
+function ligarModoDono() {
+  $("btn-sou-dono").onclick = () => {
+    const hashEsperado = (cfg.ADMIN_PIN_HASH || "").trim();
+    if (!hashEsperado || hashEsperado === "DEFINIR") {
+      alert("O modo dono ainda não foi ativado. O Sam precisa definir a senha de dono primeiro.");
+      return;
+    }
+    pedirPin({
+      titulo: "👑 Sou o dono",
+      subtitulo: "Digite a senha de dono do Karaokê e toque em ✔️.",
+      tamanhoMaximo: 8,
+      aoConfirmar: async pin => {
+        if (await hashSenhaDono(pin) === hashEsperado) {
+          fecharPin();
+          donoAtivo = true;
+          sessionStorage.setItem("karaoke_dono", "1");
+          dinoFala("Modo dono ativo, Sam! 👑 Você pode apagar comentários, perfis e itens da fila.");
+          redesenharComDono();
+        } else mostrarErroPin("Senha errada. Tente de novo.");
+      }
+    });
+  };
+  $("btn-sair-dono").onclick = () => {
+    donoAtivo = false;
+    sessionStorage.removeItem("karaoke_dono");
+    redesenharComDono();
+  };
+}
+/* Botões de administrador dentro das listas (só com modo dono ativo) */
+function ligarBotoesAdmin() {
+  document.querySelectorAll("[data-admin]").forEach(b => {
+    b.onclick = async evento => {
+      evento.stopPropagation();
+      const acao = b.dataset.admin;
+      const id = b.dataset.id;
+      const nome = b.dataset.nome || "";
+      try {
+        if (acao === "apagar-comentario") {
+          if (!confirm("Apagar este comentário do mural?")) return;
+          await db.apagarComentario(id);
+          atualizarMural();
+        } else if (acao === "remover-fila") {
+          if (!confirm(`Tirar "${nome}" da fila?`)) return;
+          await db.removerItemFila(id);
+          atualizarFila();
+        } else if (acao === "apagar-perfil") {
+          if (!confirm(`Apagar o perfil de ${nome}? Isso apaga também os pontos e comentários dele. Não tem volta!`)) return;
+          await db.apagarPerfil(id);
+          if (eu && eu.id === id) eu = null;
+          await carregarPerfis();
+          if (eu) atualizarTudo();
+        } else if (acao === "zerar-pontos") {
+          if (!confirm(`Zerar os pontos de ${nome}?`)) return;
+          await db.zerarPontos(id);
+          perfisCache = await db.perfis();
+          atualizarRanking();
+          carregarPerfis();
+        }
+      } catch (erro) {
+        alert(erro.message || "Não consegui fazer isso agora.");
+      }
+    };
+  });
 }
 
 /* ---------- músicas ---------- */
@@ -516,10 +748,13 @@ async function atualizarFila() {
   const html = fila.length ? fila.map((item, i) => {
     const p = perfilPorId(item.profile_id);
     return `<div class="item-lista">${fotoHtml(p, true)}<div class="cresce"><strong>${i + 1}. ${esc(item.song)}</strong>
-      <div class="suave">${esc(item.artist || "")} • pedido por ${esc(p ? p.name : "alguém")}</div></div></div>`;
+      <div class="suave">${esc(item.artist || "")} • pedido por ${esc(p ? p.name : "alguém")}</div></div>` +
+      (donoAtivo ? `<button class="btn-admin" data-admin="remover-fila" data-id="${item.id}" data-nome="${esc(item.song)}">🗑️ Tirar</button>` : "") +
+      `</div>`;
   }).join("") : '<p class="vazio">Fila vazia. Peça uma música na aba Músicas!</p>';
   $("lista-fila").innerHTML = html;
   $("palco-fila").innerHTML = html;
+  ligarBotoesAdmin();
 }
 async function atualizarRanking() {
   perfisCache = await db.perfis();
@@ -532,7 +767,11 @@ async function atualizarRanking() {
     '<p class="vazio">Ninguém cantou ainda. Seja o primeiro!</p>';
   $("lista-ranking").innerHTML = ordem.map((p, i) =>
     `<div class="item-lista">${fotoHtml(p, true)}<div class="cresce"><strong>${i + 1}º ${esc(p.name)}</strong>
-     <div class="suave">melhor nota: ${p.best_score || 0}</div></div><strong>⭐ ${p.total_points || 0}</strong></div>`).join("");
+     <div class="suave">melhor nota: ${p.best_score || 0}</div></div><strong>⭐ ${p.total_points || 0}</strong>` +
+     (donoAtivo ? `<button class="btn-admin neutro" data-admin="zerar-pontos" data-id="${p.id}" data-nome="${esc(p.name)}">Zerar pontos</button>
+     <button class="btn-admin" data-admin="apagar-perfil" data-id="${p.id}" data-nome="${esc(p.name)}">🗑️ Apagar</button>` : "") +
+     `</div>`).join("");
+  ligarBotoesAdmin();
 }
 async function atualizarMural() {
   const [comentarios, reacoes] = await Promise.all([db.comentarios(), db.reacoes()]);
@@ -540,7 +779,9 @@ async function atualizarMural() {
     const p = perfilPorId(c.profile_id);
     const minhas = reacoes.filter(r => r.comment_id === c.id);
     const conta = e => minhas.filter(r => r.emoji === e).length;
-    return `<div class="comentario"><div class="cabeca">${fotoHtml(p, true)} ${esc(p ? p.name : "alguém")}</div>
+    return `<div class="comentario"><div class="cabeca">${fotoHtml(p, true)} ${esc(p ? p.name : "alguém")}` +
+      (donoAtivo ? `<button class="btn-admin" data-admin="apagar-comentario" data-id="${c.id}">🗑️ Apagar</button>` : "") +
+      `</div>
       <div class="texto">${esc(c.text)}</div>
       <div class="reacoes">${["👏", "❤️", "😂"].map(e =>
         `<button data-comentario="${c.id}" data-emoji="${e}">${e} ${conta(e) || ""}</button>`).join("")}</div></div>`;
@@ -550,6 +791,7 @@ async function atualizarMural() {
   document.querySelectorAll(".reacoes button").forEach(b => {
     b.onclick = async () => { await db.reagir(eu, b.dataset.comentario, b.dataset.emoji); atualizarMural(); };
   });
+  ligarBotoesAdmin();
 }
 async function atualizarFavoritas() {
   if (!eu) return;
@@ -606,12 +848,21 @@ function ligarEventos() {
     evento.preventDefault();
     const nome = $("novo-nome").value.trim();
     if (!nome) return;
+    const pin = $("novo-pin").value.trim();
+    if (pin && !/^\d{4}$/.test(pin)) {
+      alert("O PIN precisa ter exatamente 4 números, ou deixe o campo vazio para ficar sem PIN.");
+      $("novo-pin").focus();
+      return;
+    }
     try {
-      const perfil = await db.criarPerfil(nome, fotoBase64 || avatarEscolhido);
-      $("form-perfil").hidden = true; $("novo-nome").value = ""; fotoBase64 = null;
+      const perfil = await db.criarPerfil(nome, fotoBase64 || avatarEscolhido, pin || null);
+      $("form-perfil").hidden = true; $("novo-nome").value = ""; $("novo-pin").value = ""; fotoBase64 = null;
       await carregarPerfis();
       entrar(perfil);
       dinoFala(`Prazer, ${perfil.name}! Escolhe uma música e solta a voz! 🦖`);
+      if (perfil.pinNaoSalvo) {
+        alert("Seu perfil foi criado, mas o PIN ainda não está ativado no banco de dados. Avise o dono do Karaokê para ativar.");
+      }
     } catch (erro) {
       alert(erro.message || "Não consegui criar o perfil. Tente de novo.");
     }
@@ -625,6 +876,45 @@ function ligarEventos() {
     };
   });
   $("btn-trocar-perfil").onclick = async () => { await carregarPerfis(); mostrarTela("tela-perfis"); };
+  $("btn-meu-pin").onclick = () => {
+    if (!eu) return;
+    const definirNovo = () => pedirPin({
+      titulo: eu.pin_hash ? "🔒 Trocar meu PIN" : "🔒 Criar meu PIN",
+      subtitulo: "Digite o novo PIN de 4 números. Depois, só entra no seu perfil quem souber esse PIN.",
+      textoExtra: eu.pin_hash ? "Tirar o PIN" : "",
+      aoExtra: async () => {
+        if (!confirm("Tirar o PIN do seu perfil? Qualquer pessoa poderá entrar nele.")) return;
+        try {
+          eu = await db.definirPin(eu, null);
+          fecharPin();
+          await carregarPerfis();
+          alert("PIN tirado. Seu perfil ficou aberto, sem senha.");
+        } catch (erro) { alert(erro.message); }
+      },
+      aoConfirmar: async pin => {
+        try {
+          eu = await db.definirPin(eu, pin);
+          fecharPin();
+          await carregarPerfis();
+          dinoFala("PIN guardado! 🔒 Agora seu perfil está protegido.");
+          alert("PIN definido! Na próxima vez, o Karaokê vai pedir os 4 números para entrar no seu perfil.");
+        } catch (erro) {
+          fecharPin();
+          alert(erro.message);
+        }
+      }
+    });
+    if (eu.pin_hash) {
+      pedirPin({
+        titulo: "🔒 Meu PIN",
+        subtitulo: "Primeiro digite seu PIN atual para trocar ou tirar.",
+        aoConfirmar: async pin => {
+          if (await hashPin(pin, eu.id) === eu.pin_hash) definirNovo();
+          else mostrarErroPin("PIN atual errado. Tente de novo.");
+        }
+      });
+    } else definirNovo();
+  };
   $("form-busca").onsubmit = evento => {
     evento.preventDefault();
     const texto = $("busca-texto").value.trim();
@@ -653,6 +943,7 @@ function ligarEventos() {
   // Setas do controle remoto / teclado: mover o foco entre botões
   document.addEventListener("keydown", evento => {
     if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(evento.key)) return;
+    if (!$("modal-pin").hidden) return; // teclado do PIN aberto: setas ficam nele
     if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
     const focaveis = [...document.querySelectorAll("button:not([hidden]), input:not([hidden])")]
       .filter(el => el.offsetParent !== null);
@@ -665,11 +956,43 @@ function ligarEventos() {
   });
 }
 
+/* ---------- instalar como aplicativo (PWA) ---------- */
+let conviteInstalar = null;
+function ligarInstalacao() {
+  window.addEventListener("beforeinstallprompt", evento => {
+    evento.preventDefault();
+    conviteInstalar = evento;
+    $("btn-instalar").hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    conviteInstalar = null;
+    $("btn-instalar").hidden = true;
+    dinoFala("Karaokê instalado! 🎉 Agora é só tocar no Dino na tela inicial.");
+  });
+  $("btn-instalar").onclick = async () => {
+    if (!conviteInstalar) { $("como-instalar").hidden = false; return; }
+    conviteInstalar.prompt();
+    await conviteInstalar.userChoice;
+    conviteInstalar = null;
+    $("btn-instalar").hidden = true;
+  };
+  $("btn-como-instalar").onclick = () => {
+    $("como-instalar").hidden = !$("como-instalar").hidden;
+  };
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* sem SW, site funciona igual */ });
+  }
+}
+
 /* ---------- início ---------- */
 (async function iniciar() {
   if (!sb) $("aviso-local").hidden = false;
   montarCategorias();
   ligarEventos();
+  ligarTecladoPin();
+  ligarModoDono();
+  ligarInstalacao();
+  atualizarBarraDono();
   await carregarPerfis();
   mostrarTela("tela-perfis");
 })();

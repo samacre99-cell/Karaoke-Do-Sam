@@ -98,3 +98,7 @@ grant select, insert, update, delete on public.queue_items to anon, authenticate
 grant select, insert, update, delete on public.comments to anon, authenticated;
 grant select, insert, update, delete on public.reactions to anon, authenticated;
 grant select, insert, update, delete on public.favorites to anon, authenticated;
+
+-- PIN do perfil (opcional): guarda só o hash do PIN de 4 números,
+-- nunca o PIN puro. Rode esta linha uma vez para ativar o PIN.
+alter table public.profiles add column if not exists pin_hash text;

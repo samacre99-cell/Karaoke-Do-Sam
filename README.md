@@ -60,3 +60,19 @@ Abra o navegador da TV, digite o endereço do Karaokê, coloque em tela cheia e 
 | `app.js` | O funcionamento: perfis, nota, ranking, fila, mural |
 | `config.js` | Onde colar a URL e a chave do Supabase |
 | `supabase-schema.sql` | O texto para criar as tabelas no Supabase |
+
+## PIN do perfil, modo dono e aplicativo
+
+- **PIN do perfil (opcional):** ao criar o perfil, a pessoa pode definir um PIN de
+  4 números. Quem tem PIN só entra digitando os números; o site guarda só o hash
+  (embaralhado), nunca o PIN puro. Para ativar, rode uma vez no SQL Editor do
+  Supabase: `alter table public.profiles add column if not exists pin_hash text;`
+  (já está no fim do `supabase-schema.sql`). Sem rodar, os perfis continuam
+  funcionando, só sem PIN. Quem já tem perfil pode criar/trocar/tirar o PIN no
+  botão **🔒 Meu PIN**.
+- **Modo dono:** botão discreto **Sou o dono** no rodapé. Com a senha certa, o dono
+  pode apagar comentários, perfis falsos e itens da fila, e zerar pontos (sempre
+  pedindo confirmação). A senha fica só como hash SHA-256 em `ADMIN_PIN_HASH` no
+  `config.js` (hash do texto `karaoke-do-sam-admin:` + PIN).
+- **Instalar como aplicativo:** no Android aparece o botão **📲 Instalar o Karaokê**;
+  no iPhone, Safari → Compartilhar → Adicionar à Tela de Início. O ícone é o Dino.
