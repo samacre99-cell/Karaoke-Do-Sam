@@ -1,20 +1,11 @@
 // ============================================================
 // CONFIGURAÇÃO DO KARAOKÊ DO SAM
 // ============================================================
-// Para o Karaokê funcionar para todo mundo (perfis, pontos e
-// comentários compartilhados), cole aqui os dados do seu
-// projeto Supabase:
-//
-// 1. Entre em supabase.com e abra o seu projeto
-// 2. Clique em "Project Settings" (engrenagem) > "API"
-// 3. Copie a "Project URL" e cole no lugar de COLE_A_URL_AQUI
-// 4. Copie a chave "anon public" e cole no lugar de COLE_A_CHAVE_AQUI
-//
-// Enquanto estiver assim, o Karaokê funciona em "modo local":
-// salva tudo só neste aparelho.
+// Dados do projeto Supabase do Sam (chave anon é pública,
+// feita para ficar no site; a segurança é pelas regras do banco).
 // ============================================================
 
 window.KARAOKE_CONFIG = {
-  SUPABASE_URL: "COLE_A_URL_AQUI",
-  SUPABASE_ANON_KEY: "COLE_A_CHAVE_AQUI"
+  SUPABASE_URL: "https://divsjavcvllhdjpfzpac.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpdnNqYXZjdmxsaGRqcGZ6cGFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzA3NTMsImV4cCI6MjExMjc0Njc1M30.KzLa0iXy5XEFmhVBDEWup-DHTmoqF4JloE03vMnlhb0"
 };
