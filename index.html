@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karaokê do Sam 🎤</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="luzes" aria-hidden="true"></div>
+
+<header class="topo">
+  <h1 class="logo">🎤 Karaokê <span>do Sam</span></h1>
+  <div id="perfil-atual" class="perfil-atual"></div>
+</header>
+<p id="aviso-local" class="aviso-local" hidden>Modo local: os dados ficam salvos só neste aparelho. Configure o Supabase para compartilhar com todo mundo.</p>
+
+<!-- Tela: escolher perfil -->
+<section id="tela-perfis" class="tela">
+  <h2>Quem vai cantar?</h2>
+  <div id="lista-perfis" class="lista-perfis"></div>
+  <button id="btn-novo-perfil" class="btn-grande">➕ Criar meu perfil</button>
+
+  <form id="form-perfil" class="cartao" hidden>
+    <h3>Novo perfil</h3>
+    <label>Seu nome
+      <input id="novo-nome" type="text" maxlength="30" placeholder="Ex.: Sam" required>
+    </label>
+    <label>Sua foto (opcional)
+      <input id="nova-foto" type="file" accept="image/*">
+    </label>
+    <p class="ou">ou escolha um avatar:</p>
+    <div id="avatares" class="avatares"></div>
+    <div class="linha-botoes">
+      <button type="submit" class="btn-grande">Salvar perfil</button>
+      <button type="button" id="cancelar-perfil" class="btn">Cancelar</button>
+    </div>
+  </form>
+</section>
+
+<!-- Tela: principal -->
+<section id="tela-principal" class="tela" hidden>
+  <nav class="abas">
+    <button class="aba ativa" data-aba="musicas">🎵 Músicas</button>
+    <button class="aba" data-aba="fila">📋 Fila <span id="fila-contador" class="contador"></span></button>
+    <button class="aba" data-aba="ranking">🏆 Ranking</button>
+    <button class="aba" data-aba="mural">💬 Mural</button>
+    <button class="aba" data-aba="favoritas">❤️ Favoritas</button>
+    <button class="aba" id="btn-trocar-perfil">👤 Trocar perfil</button>
+  </nav>
+
+  <div id="aba-musicas" class="conteudo-aba">
+    <form id="form-busca" class="busca">
+      <input id="busca-texto" type="search" placeholder="Buscar qualquer música ou artista...">
+      <button class="btn-grande" type="submit">🔎 Buscar e cantar</button>
+    </form>
+    <div id="categorias"></div>
+  </div>
+
+  <div id="aba-fila" class="conteudo-aba" hidden>
+    <h2>📋 Fila da festa</h2>
+    <div id="lista-fila"></div>
+    <button id="btn-tocar-proxima" class="btn-grande">▶️ Tocar a próxima</button>
+  </div>
+
+  <div id="aba-ranking" class="conteudo-aba" hidden>
+    <h2>🏆 Ranking da família</h2>
+    <div id="podio" class="podio"></div>
+    <div id="lista-ranking"></div>
+  </div>
+
+  <div id="aba-mural" class="conteudo-aba" hidden>
+    <h2>💬 Mural da festa</h2>
+    <form id="form-comentario" class="busca">
+      <input id="comentario-texto" type="text" maxlength="200" placeholder="Escreva um comentário...">
+      <button class="btn-grande" type="submit">Enviar</button>
+    </form>
+    <div id="lista-comentarios"></div>
+  </div>
+
+  <div id="aba-favoritas" class="conteudo-aba" hidden>
+    <h2>❤️ Minhas favoritas</h2>
+    <div id="lista-favoritas"></div>
+  </div>
+</section>
+
+<!-- Tela: palco -->
+<section id="tela-palco" class="tela palco" hidden>
+  <h2 id="palco-titulo"></h2>
+  <p id="palco-cantor" class="palco-cantor"></p>
+  <div class="video-wrap" id="video-wrap">
+    <div id="player"></div>
+    <button id="overlay-pausa" class="overlay-pausa" aria-label="Pausar ou continuar">⏸️</button>
+  </div>
+  <div class="controles">
+    <button id="btn-pausar" class="btn-grande">⏸️ Pausar</button>
+    <button id="btn-tela-cheia" class="btn-grande">⛶ Tela cheia</button>
+    <button id="btn-terminei" class="btn-grande destaque">🏁 Terminei! Ver nota</button>
+    <button id="btn-proxima" class="btn-grande">⏭️ Próxima da fila</button>
+    <button id="btn-voltar" class="btn">↩️ Voltar</button>
+  </div>
+  <div class="palco-lateral">
+    <div>
+      <h3>📋 Próximas</h3>
+      <div id="palco-fila"></div>
+    </div>
+    <div>
+      <h3>💬 Mural ao vivo</h3>
+      <div id="palco-mural"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Tela: nota -->
+<section id="tela-nota" class="tela nota" hidden>
+  <div id="confetes" aria-hidden="true"></div>
+  <h2 id="nota-cantor"></h2>
+  <div id="nota-numero" class="nota-numero">0</div>
+  <div id="nota-estrelas" class="nota-estrelas"></div>
+  <p id="nota-elogio" class="nota-elogio"></p>
+  <div class="controles">
+    <button id="btn-nota-proxima" class="btn-grande destaque">⏭️ Próxima da fila</button>
+    <button id="btn-nota-voltar" class="btn-grande">🎵 Escolher outra música</button>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

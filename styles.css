@@ -1,0 +1,111 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --fundo: #0b0618; --cartao: #1b1035; --cartao2: #251647;
+  --rosa: #ff2e88; --roxo: #8b3dff; --azul: #00c2ff; --amarelo: #ffd60a;
+  --texto: #ffffff; --suave: #cbb8ff;
+}
+body {
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  background: radial-gradient(1200px 700px at 50% -10%, #3a1470 0%, var(--fundo) 60%);
+  color: var(--texto); min-height: 100vh; font-size: 20px; padding: 16px;
+}
+.luzes {
+  position: fixed; inset: 0; pointer-events: none; opacity: .5;
+  background:
+    radial-gradient(300px 300px at 10% 0%, rgba(255,46,136,.35), transparent 70%),
+    radial-gradient(300px 300px at 90% 0%, rgba(0,194,255,.35), transparent 70%),
+    radial-gradient(400px 300px at 50% 110%, rgba(139,61,255,.35), transparent 70%);
+}
+.topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; position: relative; }
+.logo { font-size: clamp(30px, 5vw, 54px); text-shadow: 0 0 18px var(--rosa), 0 0 40px var(--roxo); }
+.logo span { color: var(--amarelo); }
+.perfil-atual { display: flex; align-items: center; gap: 10px; font-weight: bold; }
+.aviso-local { background: #3a2b00; color: #ffe08a; padding: 8px 14px; border-radius: 12px; margin: 10px 0; font-size: 16px; position: relative; }
+.tela { position: relative; max-width: 1400px; margin: 18px auto; }
+h2 { font-size: clamp(26px, 4vw, 42px); margin: 14px 0; }
+h3 { font-size: 26px; margin: 12px 0 8px; }
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, .musica:focus-visible {
+  outline: 4px solid var(--amarelo); outline-offset: 3px;
+}
+.btn-grande, .btn {
+  background: linear-gradient(90deg, var(--rosa), var(--roxo));
+  color: #fff; border: none; border-radius: 16px;
+  padding: 16px 26px; font-size: 22px; font-weight: bold;
+  box-shadow: 0 0 16px rgba(255,46,136,.45); margin: 6px 4px;
+}
+.btn { background: var(--cartao2); box-shadow: none; font-size: 19px; }
+.btn-grande.destaque { background: linear-gradient(90deg, #ffb300, var(--rosa)); font-size: 26px; }
+.btn-grande:active, .btn:active { transform: scale(.97); }
+.cartao { background: var(--cartao); border: 2px solid var(--roxo); border-radius: 20px; padding: 22px; margin: 18px 0; }
+label { display: block; margin: 14px 0; font-weight: bold; }
+input[type="text"], input[type="search"] {
+  width: 100%; padding: 16px; font-size: 22px; border-radius: 14px;
+  border: 2px solid var(--roxo); background: #120a2a; color: #fff; margin-top: 6px;
+}
+.lista-perfis { display: flex; flex-wrap: wrap; gap: 18px; margin: 18px 0; }
+.perfil-card {
+  background: var(--cartao); border: 3px solid transparent; border-radius: 22px;
+  padding: 20px; width: 200px; text-align: center; color: #fff; font-size: 22px; font-weight: bold;
+}
+.perfil-card:hover, .perfil-card:focus-visible { border-color: var(--rosa); box-shadow: 0 0 22px rgba(255,46,136,.6); }
+.foto { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid var(--amarelo); }
+.foto-pequena { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 3px solid var(--amarelo); vertical-align: middle; }
+.avatar-emoji { font-size: 84px; line-height: 110px; }
+.avatar-emoji-pequeno { font-size: 40px; vertical-align: middle; }
+.pontos { color: var(--amarelo); font-size: 18px; display: block; margin-top: 6px; }
+.avatares { display: flex; gap: 10px; flex-wrap: wrap; }
+.avatares button { font-size: 44px; background: var(--cartao2); border: 3px solid transparent; border-radius: 16px; padding: 8px 14px; }
+.avatares button.escolhido { border-color: var(--amarelo); }
+.ou { color: var(--suave); margin-top: 10px; }
+.linha-botoes { margin-top: 16px; }
+.abas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.aba {
+  background: var(--cartao); color: #fff; border: 2px solid var(--roxo);
+  border-radius: 999px; padding: 12px 22px; font-size: 21px; font-weight: bold;
+}
+.aba.ativa { background: linear-gradient(90deg, var(--rosa), var(--roxo)); border-color: transparent; }
+.contador { background: var(--amarelo); color: #000; border-radius: 999px; padding: 0 10px; font-size: 17px; }
+.busca { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.busca input { flex: 1; min-width: 240px; }
+.categoria h3 { color: var(--azul); text-shadow: 0 0 12px rgba(0,194,255,.7); }
+.grade-musicas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.musica { background: var(--cartao); border: 2px solid #3a2270; border-radius: 18px; padding: 16px; }
+.musica .titulo { font-size: 23px; font-weight: bold; }
+.musica .artista { color: var(--suave); font-size: 19px; margin-bottom: 10px; }
+.musica button { margin: 4px 4px 0 0; padding: 10px 16px; font-size: 18px; border-radius: 12px; border: none; font-weight: bold; color: #fff; background: var(--cartao2); }
+.musica .cantar { background: linear-gradient(90deg, var(--rosa), var(--roxo)); }
+.item-lista {
+  display: flex; align-items: center; gap: 14px; background: var(--cartao);
+  border-radius: 16px; padding: 12px 16px; margin: 10px 0; font-size: 21px;
+}
+.item-lista .cresce { flex: 1; }
+.item-lista .suave { color: var(--suave); font-size: 17px; }
+.podio { display: flex; align-items: flex-end; justify-content: center; gap: 18px; margin: 24px 0; flex-wrap: wrap; }
+.podio-lugar { text-align: center; background: var(--cartao); border-radius: 20px; padding: 18px; width: 220px; }
+.podio-lugar .medalha { font-size: 52px; }
+.podio-lugar.primeiro { border: 3px solid var(--amarelo); box-shadow: 0 0 26px rgba(255,214,10,.55); transform: scale(1.08); }
+.comentario { background: var(--cartao); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.comentario .cabeca { display: flex; align-items: center; gap: 10px; font-weight: bold; }
+.comentario .texto { margin: 8px 0; font-size: 22px; }
+.reacoes button { background: var(--cartao2); color: #fff; border: none; border-radius: 999px; padding: 6px 14px; font-size: 19px; margin-right: 6px; }
+.palco { text-align: center; }
+.palco-cantor { color: var(--amarelo); font-size: 26px; font-weight: bold; margin-bottom: 10px; }
+.video-wrap { position: relative; max-width: 1100px; margin: 0 auto; aspect-ratio: 16/9; background: #000; border-radius: 18px; overflow: hidden; border: 3px solid var(--roxo); box-shadow: 0 0 34px rgba(139,61,255,.6); }
+.video-wrap iframe { width: 100%; height: 100%; border: 0; }
+.overlay-pausa {
+  position: absolute; inset: 0; background: transparent; border: none;
+  color: transparent; font-size: 90px;
+}
+.overlay-pausa.pausado { background: rgba(0,0,0,.45); color: #fff; }
+.controles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 16px 0; }
+.palco-lateral { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; max-width: 1100px; margin: 0 auto; }
+@media (max-width: 800px) { .palco-lateral { grid-template-columns: 1fr; } body { font-size: 18px; } }
+.nota { text-align: center; padding-top: 4vh; }
+.nota-numero { font-size: clamp(110px, 22vw, 220px); font-weight: 900; color: var(--amarelo); text-shadow: 0 0 40px rgba(255,214,10,.8); line-height: 1; }
+.nota-estrelas { font-size: 64px; letter-spacing: 8px; }
+.nota-elogio { font-size: 32px; margin: 16px 0 26px; }
+#confetes { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.confete { position: absolute; top: -20px; width: 14px; height: 20px; animation: cair linear forwards; }
+@keyframes cair { to { transform: translateY(110vh) rotate(720deg); } }
+.vazio { color: var(--suave); font-size: 21px; margin: 14px 0; }
