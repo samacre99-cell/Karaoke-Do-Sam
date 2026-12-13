@@ -90,3 +90,11 @@ begin
     execute format('create policy "publico apaga" on public.%I for delete using (true)', t);
   end loop;
 end $$;
+
+-- Permissões para o site público usar as tabelas
+grant select, insert, update, delete on public.profiles to anon, authenticated;
+grant select, insert, update, delete on public.performances to anon, authenticated;
+grant select, insert, update, delete on public.queue_items to anon, authenticated;
+grant select, insert, update, delete on public.comments to anon, authenticated;
+grant select, insert, update, delete on public.reactions to anon, authenticated;
+grant select, insert, update, delete on public.favorites to anon, authenticated;
