@@ -93,3 +93,21 @@ alter table public.comments add column if not exists room_code text;
 ```
 
 Sem rodar, o site funciona normal, com fila e mural na sala geral.
+
+## QR code, reações, voto da plateia e modo sem nota (21/12/2026)
+
+- **QR code da sala:** ao criar/entrar numa sala, a tela mostra um QR code.
+  Apontar a câmera do celular abre o Karaokê já dentro da festa
+  (`?sala=XXXX`), sem digitar o código.
+- **Reações com emoji:** botões 👏❤️🔥😂⭐🦖 no celular mandam o emoji
+  voando pela tela da TV, em tempo real (canal realtime do Supabase,
+  sem tabela nova).
+- **Nota da plateia:** quando a música acaba, quem está na sala recebe
+  no celular um pedido de nota (1 a 5 estrelas). A nota final é a média
+  da nota automática com a média da plateia, e entra no ranking.
+  Cantor não vota em si mesmo; cada pessoa vota uma vez por música.
+- **Modo sem nota:** ao criar a sala, marcar "🙈 Sem nota (pra tímidos)".
+  Nessa festa ninguém recebe pontuação, não há voto nem ranking —
+  só aplauso e confete. O QR code já leva essa configuração.
+
+Nada disso precisa de SQL novo no Supabase.

@@ -30,6 +30,7 @@
 <meta name="twitter:image" content="https://karaoke-do-sam.vercel.app/og.png">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
@@ -90,13 +91,14 @@
 <div class="barra-sala">
   <span id="sala-atual-texto">🌎 Você está na sala geral (todo mundo junto)</span>
   <button id="btn-criar-sala" class="btn" type="button">🎉 Criar sala da festa</button>
+  <label class="opcao-sem-nota"><input id="sala-sem-nota" type="checkbox"> 🙈 Sem nota (pra tímidos)</label>
   <form id="form-entrar-sala" class="form-sala">
     <input id="codigo-sala" type="text" maxlength="4" placeholder="Código" aria-label="Código da sala" autocomplete="off">
     <button class="btn" type="submit">Entrar na sala</button>
   </form>
   <button id="btn-sair-sala" class="btn" type="button" hidden>Sair da sala</button>
 </div>
-<p id="convite-sala" class="convite-sala" hidden></p>
+<div id="convite-sala" class="convite-sala" hidden></div>
 
 <!-- Tela: escolher perfil -->
 <section id="tela-perfis" class="tela">
@@ -137,6 +139,15 @@
 
 <!-- Tela: principal -->
 <section id="tela-principal" class="tela" hidden>
+  <div class="barra-reacoes" aria-label="Reações para a tela">
+    <span>Reagir na tela:</span>
+    <button type="button" data-reacao="👏">👏</button>
+    <button type="button" data-reacao="❤️">❤️</button>
+    <button type="button" data-reacao="🔥">🔥</button>
+    <button type="button" data-reacao="😂">😂</button>
+    <button type="button" data-reacao="⭐">⭐</button>
+    <button type="button" data-reacao="🦖">🦖</button>
+  </div>
   <nav class="abas">
     <button class="aba ativa" data-aba="musicas">🎵 Músicas</button>
     <button class="aba" data-aba="fila">📋 Fila <span id="fila-contador" class="contador"></span></button>
@@ -192,10 +203,19 @@
 <section id="tela-palco" class="tela palco" hidden>
   <h2 id="palco-titulo"></h2>
   <p id="palco-cantor" class="palco-cantor"></p>
-  <p id="palco-convite" class="convite-sala" hidden></p>
+  <div id="palco-convite" class="convite-sala" hidden></div>
   <div class="video-wrap" id="video-wrap">
     <div id="player"></div>
     <button id="overlay-pausa" class="overlay-pausa" aria-label="Pausar ou continuar">⏸️</button>
+  </div>
+  <div class="barra-reacoes" aria-label="Reações para a tela">
+    <span>Reagir na tela:</span>
+    <button type="button" data-reacao="👏">👏</button>
+    <button type="button" data-reacao="❤️">❤️</button>
+    <button type="button" data-reacao="🔥">🔥</button>
+    <button type="button" data-reacao="😂">😂</button>
+    <button type="button" data-reacao="⭐">⭐</button>
+    <button type="button" data-reacao="🦖">🦖</button>
   </div>
   <div class="controles">
     <button id="btn-pausar" class="btn-grande">⏸️ Pausar</button>
@@ -226,6 +246,7 @@
   <div id="nota-estrelas" class="nota-estrelas"></div>
   <p id="nota-elogio" class="nota-elogio"></p>
   <p id="nota-detalhe" class="nota-detalhe"></p>
+  <p id="nota-plateia" class="nota-plateia" hidden></p>
   <div id="nota-compartilhar" class="controles" hidden>
     <button id="btn-compartilhar-whats" class="btn-grande">💬 Mandar minha nota no WhatsApp</button>
     <button id="btn-copiar-nota" class="btn-grande">📋 Copiar texto da nota</button>
@@ -273,6 +294,18 @@
   </div>
 </div>
 
+<div id="chuva-emojis" aria-hidden="true"></div>
+<div id="votacao-plateia" class="votacao-plateia" hidden>
+  <p id="votacao-texto"></p>
+  <div class="votacao-estrelas">
+    <button type="button" data-estrela="1">⭐</button>
+    <button type="button" data-estrela="2">⭐⭐</button>
+    <button type="button" data-estrela="3">⭐⭐⭐</button>
+    <button type="button" data-estrela="4">⭐⭐⭐⭐</button>
+    <button type="button" data-estrela="5">⭐⭐⭐⭐⭐</button>
+  </div>
+  <button type="button" id="votacao-fechar" class="btn-discreto">Agora não</button>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

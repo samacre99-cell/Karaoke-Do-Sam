@@ -109,3 +109,8 @@ alter table public.profiles add column if not exists pin_hash text;
 -- para ativar as salas (o site funciona sem elas, tudo na sala geral).
 alter table public.queue_items add column if not exists room_code text;
 alter table public.comments add column if not exists room_code text;
+
+-- 21/12/2026: QR code da sala, reações com emoji, voto da plateia e
+-- modo sem nota NÃO precisam de tabela nem coluna nova. As reações e
+-- os votos viajam pelo canal realtime (broadcast) do Supabase, e a
+-- nota final ajusta a linha já existente em performances/profiles.

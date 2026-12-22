@@ -368,21 +368,50 @@ const db = {
   },
   async registrarNota(perfil, musica, artista, nota) {
     if (sb) {
-      const { error: erroNota } = await sb.from("performances").insert({ profile_id: perfil.id, song: musica, artist: artista, score: nota });
+      const { data: perf, error: erroNota } = await sb.from("performances")
+        .insert({ profile_id: perfil.id, song: musica, artist: artista, score: nota }).select().single();
       if (erroNota) throw new Error("Não consegui salvar a nota. Confira a internet.");
       const { data, error } = await sb.from("profiles").select("*").eq("id", perfil.id).single();
       if (error || !data) throw new Error("Não consegui ler os pontos do perfil.");
       const total = (data.total_points || 0) + nota;
       const melhor = Math.max(data.best_score || 0, nota);
       await sb.from("profiles").update({ total_points: total, best_score: melhor }).eq("id", perfil.id);
-      return { ...data, total_points: total, best_score: melhor };
+      return { ...data, total_points: total, best_score: melhor, performanceId: perf ? perf.id : null };
     }
     const perfs = local.ler("performances", []);
-    perfs.push({ id: novoId(), profile_id: perfil.id, song: musica, artist: artista, score: nota, created_at: new Date().toISOString() });
+    const registro = { id: novoId(), profile_id: perfil.id, song: musica, artist: artista, score: nota, created_at: new Date().toISOString() };
+    perfs.push(registro);
     local.gravar("performances", perfs);
     const lista = local.ler("profiles", []);
     const eu = lista.find(p => p.id === perfil.id);
-    if (eu) { eu.total_points += nota; eu.best_score = Math.max(eu.best_score, nota); local.gravar("profiles", lista); return eu; }
+    if (eu) { eu.total_points += nota; eu.best_score = Math.max(eu.best_score, nota); local.gravar("profiles", lista); return { ...eu, performanceId: registro.id }; }
+    return { ...perfil, performanceId: registro.id };
+  },
+  /* Ajusta a nota já registrada depois do voto da plateia:
+     nota final = média entre a automática e a da plateia. */
+  async ajustarNotaFinal(perfil, performanceId, notaAntiga, notaNova) {
+    const delta = notaNova - notaAntiga;
+    if (!delta) return perfil;
+    if (sb) {
+      if (performanceId) await sb.from("performances").update({ score: notaNova }).eq("id", performanceId);
+      const { data } = await sb.from("profiles").select("*").eq("id", perfil.id).single();
+      if (!data) return perfil;
+      const total = Math.max(0, (data.total_points || 0) + delta);
+      const melhor = Math.max(data.best_score || 0, notaNova);
+      await sb.from("profiles").update({ total_points: total, best_score: melhor }).eq("id", perfil.id);
+      return { ...data, total_points: total, best_score: melhor };
+    }
+    const perfs = local.ler("performances", []);
+    const reg = perfs.find(x => x.id === performanceId);
+    if (reg) { reg.score = notaNova; local.gravar("performances", perfs); }
+    const lista = local.ler("profiles", []);
+    const euLocal = lista.find(p => p.id === perfil.id);
+    if (euLocal) {
+      euLocal.total_points = Math.max(0, (euLocal.total_points || 0) + delta);
+      euLocal.best_score = Math.max(euLocal.best_score || 0, notaNova);
+      local.gravar("profiles", lista);
+      return euLocal;
+    }
     return perfil;
   },
   async performances() {
@@ -475,6 +504,21 @@ let duracaoVideo = 0;        // duração do vídeo atual (segundos)
 let relogioPalco = null;     // acompanha o tempo cantado
 let notaRegistrada = false;  // evita nota duplicada clicando 2x
 let salaAtual = localStorage.getItem("karaoke_sala") || null; // null = sala geral
+let salaSemNota = false;     // modo sem pontuação da sala atual (pra tímidos)
+let canalSala = null;        // canal realtime da sala (reações e votos)
+let votacaoAtual = null;     // votação aberta neste aparelho (lado do cantor)
+let votacoesVotadas = new Set(); // votações em que eu já dei nota
+try {
+  const parametros = new URLSearchParams(location.search);
+  const salaUrl = (parametros.get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (salaUrl.length === 4) {
+    salaAtual = salaUrl;
+    localStorage.setItem("karaoke_sala", salaAtual);
+    if (parametros.get("semnota") === "1")
+      localStorage.setItem("karaoke_semnota_" + salaAtual, "1");
+  }
+} catch { /* sem parâmetros, segue com a sala salva */ }
+if (salaAtual) salaSemNota = localStorage.getItem("karaoke_semnota_" + salaAtual) === "1";
 let salasAtivas = true;      // false se a coluna room_code ainda não existe no banco
 let rankingPeriodo = "geral"; // geral | semana | mes
 let ultimaNota = null;       // {nota, musica, cantores:[perfil,...]} para compartilhar
@@ -695,29 +739,61 @@ function gerarCodigoSala() {
   for (let i = 0; i < 4; i++) codigo += letras[Math.floor(Math.random() * letras.length)];
   return codigo;
 }
+function linkDaSala() {
+  if (!salaAtual) return "https://karaoke-do-sam.vercel.app";
+  return "https://karaoke-do-sam.vercel.app/?sala=" + salaAtual + (salaSemNota ? "&semnota=1" : "");
+}
+function qrSvg(texto) {
+  if (typeof qrcode !== "function") return "";
+  for (let tipo = 4; tipo <= 12; tipo++) {
+    try {
+      const qr = qrcode(tipo, "M");
+      qr.addData(texto);
+      qr.make();
+      return qr.createSvgTag({ cellSize: 5, margin: 10, scalable: true });
+    } catch { /* texto não coube neste tamanho, tenta maior */ }
+  }
+  return "";
+}
+function conviteSalaHtml() {
+  const qr = qrSvg(linkDaSala());
+  return `🎉 Sala <strong class="codigo-sala">${esc(salaAtual)}</strong>${salaSemNota ? " • 🙈 modo sem nota" : ""}` +
+    (qr ? `<br><span class="qr-sala">${qr}</span>` : "") +
+    `<span class="qr-legenda">📱 Aponta a câmera do celular pro QR code e entra direto na festa — sem digitar código!</span>`;
+}
 function atualizarSalaUI() {
   const texto = salaAtual
-    ? `🎉 Você está na sala <strong class="codigo-sala">${esc(salaAtual)}</strong>`
+    ? `🎉 Você está na sala <strong class="codigo-sala">${esc(salaAtual)}</strong>${salaSemNota ? " • 🙈 sem nota" : ""}`
     : "🌎 Você está na sala geral (todo mundo junto)";
   $("sala-atual-texto").innerHTML = texto;
   $("btn-sair-sala").hidden = !salaAtual;
   const convite = $("convite-sala");
-  if (salaAtual) {
-    convite.hidden = false;
-    convite.innerHTML = `📺 Pra entrar nesta festa: abre <strong>karaoke-do-sam.vercel.app</strong> no celular e usa o código <strong class="codigo-sala">${esc(salaAtual)}</strong>`;
-  } else convite.hidden = true;
+  if (salaAtual) { convite.hidden = false; convite.innerHTML = conviteSalaHtml(); }
+  else convite.hidden = true;
   const palcoConvite = $("palco-convite");
   if (palcoConvite) {
     palcoConvite.hidden = !salaAtual;
-    if (salaAtual) palcoConvite.innerHTML = `🎉 Sala <strong class="codigo-sala">${esc(salaAtual)}</strong> • entra em <strong>karaoke-do-sam.vercel.app</strong> e usa esse código!`;
+    if (salaAtual) palcoConvite.innerHTML = conviteSalaHtml();
   }
 }
-function entrarNaSala(codigo) {
+function entrarNaSala(codigo, semNota) {
   salaAtual = codigo || null;
-  if (salaAtual) localStorage.setItem("karaoke_sala", salaAtual);
-  else localStorage.removeItem("karaoke_sala");
+  if (salaAtual) {
+    localStorage.setItem("karaoke_sala", salaAtual);
+    if (typeof semNota === "boolean") {
+      salaSemNota = semNota;
+      if (semNota) localStorage.setItem("karaoke_semnota_" + salaAtual, "1");
+      else localStorage.removeItem("karaoke_semnota_" + salaAtual);
+    } else {
+      salaSemNota = localStorage.getItem("karaoke_semnota_" + salaAtual) === "1";
+    }
+  } else {
+    salaSemNota = false;
+    localStorage.removeItem("karaoke_sala");
+  }
   atualizarSalaUI();
-  if (eu) { atualizarFila(); atualizarMural(); }
+  conectarCanalSala();
+  if (eu) { atualizarFila(); atualizarMural(); atualizarRanking(); }
   if (salaAtual && !salasAtivas) {
     alert("A sala foi criada neste aparelho, mas as salas ainda não estão ativadas no banco de dados. Avise o dono do Karaokê. Por enquanto, fila e mural continuam na sala geral.");
   }
@@ -725,9 +801,10 @@ function entrarNaSala(codigo) {
 function ligarSalas() {
   $("btn-criar-sala").onclick = () => {
     const codigo = gerarCodigoSala();
-    entrarNaSala(codigo);
-    dinoFala(`Sala criada! 🎉 Código ${codigo}. Fala o código pra turma entrar!`);
-    alert(`Sua sala da festa foi criada! 🎉\n\nCódigo da sala: ${codigo}\n\nFala esse código pra turma: cada pessoa abre karaoke-do-sam.vercel.app, digita o código e cai na sua festa, com fila e mural só de vocês.`);
+    const semNota = $("sala-sem-nota").checked;
+    entrarNaSala(codigo, semNota);
+    dinoFala(`Sala criada! 🎉 Código ${codigo}. Mostra o QR code pra turma entrar!`);
+    alert(`Sua sala da festa foi criada! 🎉\n\nCódigo da sala: ${codigo}${semNota ? "\nModo sem nota: ninguém recebe pontuação nesta festa. 🙈" : ""}\n\nA turma pode apontar a câmera do celular pro QR code que aparece na tela, ou abrir karaoke-do-sam.vercel.app e digitar o código.`);
   };
   $("form-entrar-sala").onsubmit = evento => {
     evento.preventDefault();
@@ -742,6 +819,143 @@ function ligarSalas() {
     dinoFala("Você voltou pra sala geral. 🌎");
   };
   atualizarSalaUI();
+  conectarCanalSala();
+}
+
+/* ---------- canal da sala: reações e voto da plateia (realtime) ---------- */
+function conectarCanalSala() {
+  if (!sb) return;
+  if (canalSala) { try { sb.removeChannel(canalSala); } catch { /* canal antigo já fechado */ } canalSala = null; }
+  const nome = "karaoke-sala-" + (salaAtual || "geral");
+  canalSala = sb.channel(nome, { config: { broadcast: { self: true } } });
+  canalSala
+    .on("broadcast", { event: "reacao" }, ({ payload }) => {
+      if (payload && payload.emoji) soltarEmoji(payload.emoji);
+    })
+    .on("broadcast", { event: "votacao" }, ({ payload }) => receberVotacao(payload))
+    .on("broadcast", { event: "voto" }, ({ payload }) => receberVoto(payload))
+    .on("broadcast", { event: "pedir-config" }, () => {
+      // Quem sabe se a sala é sem nota responde pra quem acabou de entrar
+      if (salaAtual) enviarBroadcast("sala-config", { codigo: salaAtual, semNota: salaSemNota });
+    })
+    .on("broadcast", { event: "sala-config" }, ({ payload }) => {
+      if (!payload || payload.codigo !== salaAtual) return;
+      const semNota = !!payload.semNota;
+      if (semNota !== salaSemNota) {
+        salaSemNota = semNota;
+        if (semNota) localStorage.setItem("karaoke_semnota_" + salaAtual, "1");
+        else localStorage.removeItem("karaoke_semnota_" + salaAtual);
+        atualizarSalaUI();
+        if (eu) atualizarRanking();
+      }
+    })
+    .subscribe(status => {
+      if (status === "SUBSCRIBED" && salaAtual) enviarBroadcast("pedir-config", {});
+    });
+}
+function enviarBroadcast(evento, payload) {
+  if (!canalSala) return;
+  try { canalSala.send({ type: "broadcast", event: evento, payload }); } catch { /* sem conexão, festa continua */ }
+}
+function soltarEmoji(emoji) {
+  const area = $("chuva-emojis");
+  if (!area) return;
+  for (let i = 0; i < 3; i++) {
+    const el = document.createElement("div");
+    el.className = "emoji-voador";
+    el.textContent = emoji;
+    el.style.left = (4 + Math.random() * 90) + "vw";
+    el.style.fontSize = (44 + Math.random() * 44) + "px";
+    el.style.animationDelay = (i * 0.18) + "s";
+    area.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+}
+function ligarReacoes() {
+  document.querySelectorAll("[data-reacao]").forEach(botao => {
+    botao.onclick = () => {
+      const emoji = botao.dataset.reacao;
+      if (canalSala) enviarBroadcast("reacao", { emoji, nome: eu ? eu.name : "" });
+      else soltarEmoji(emoji); // modo local: pelo menos neste aparelho
+    };
+  });
+}
+
+/* ---------- voto da plateia ---------- */
+function iniciarVotacaoPlateia(cantores, notaAutomatica, performanceIds) {
+  votacaoAtual = {
+    id: novoId(), cantores, notaAutomatica, performanceIds,
+    votos: new Map(), encerrada: false
+  };
+  const caixa = $("nota-plateia");
+  caixa.hidden = false;
+  caixa.textContent = "🗳️ Plateia, é com vocês! Deem a nota de vocês no celular — a nota final é a média da automática com a da plateia.";
+  enviarBroadcast("votacao", {
+    id: votacaoAtual.id,
+    musica: tocando.musica,
+    cantorIds: cantores.map(c => c.id),
+    cantorNomes: cantores.map(c => c.name).join(" + ")
+  });
+  setTimeout(() => finalizarVotacaoPlateia(), 45000);
+}
+function receberVotacao(payload) {
+  if (!payload || !eu || salaSemNota) return;
+  if ((payload.cantorIds || []).includes(eu.id)) return; // cantor não vota em si mesmo
+  if (votacoesVotadas.has(payload.id)) return;
+  $("votacao-texto").textContent = `🗳️ ${payload.cantorNomes} cantou "${payload.musica}". Qual a sua nota?`;
+  const caixa = $("votacao-plateia");
+  caixa.hidden = false;
+  caixa.querySelectorAll("[data-estrela]").forEach(botao => {
+    botao.onclick = () => {
+      votacoesVotadas.add(payload.id);
+      enviarBroadcast("voto", {
+        votacaoId: payload.id,
+        nota: Number(botao.dataset.estrela) * 20,
+        votanteId: eu.id, votanteNome: eu.name
+      });
+      caixa.hidden = true;
+      dinoFala("Voto registrado! 🗳️ Obrigado por votar!");
+    };
+  });
+  $("votacao-fechar").onclick = () => { caixa.hidden = true; };
+  setTimeout(() => { caixa.hidden = true; }, 45000);
+}
+function receberVoto(payload) {
+  if (!votacaoAtual || votacaoAtual.encerrada || !payload) return;
+  if (payload.votacaoId !== votacaoAtual.id) return;
+  if (votacaoAtual.cantores.some(c => c.id === payload.votanteId)) return;
+  if (votacaoAtual.votos.has(payload.votanteId)) return;
+  votacaoAtual.votos.set(payload.votanteId, payload.nota);
+  const notas = [...votacaoAtual.votos.values()];
+  const media = Math.round(notas.reduce((a, b) => a + b, 0) / notas.length);
+  $("nota-plateia").textContent =
+    `🗳️ Plateia votando: ${notas.length} ${notas.length === 1 ? "voto" : "votos"}, média ${media} até agora...`;
+}
+async function finalizarVotacaoPlateia() {
+  if (!votacaoAtual || votacaoAtual.encerrada) return;
+  votacaoAtual.encerrada = true;
+  const votacao = votacaoAtual;
+  if (!votacao.votos.size) {
+    $("nota-plateia").textContent = "🗳️ A plateia não votou desta vez — vale a nota automática.";
+    return;
+  }
+  const notas = [...votacao.votos.values()];
+  const mediaPlateia = Math.round(notas.reduce((a, b) => a + b, 0) / notas.length);
+  const notaFinal = Math.round((votacao.notaAutomatica + mediaPlateia) / 2);
+  try {
+    for (const c of votacao.cantores) {
+      const atualizado = await db.ajustarNotaFinal(c, votacao.performanceIds[c.id], votacao.notaAutomatica, notaFinal);
+      if (eu && c.id === eu.id) { eu = atualizado; entrarSemTrocarTela(); }
+    }
+  } catch { /* se o ajuste falhar, a nota automática continua valendo */ }
+  if (ultimaNota) ultimaNota.nota = notaFinal;
+  $("nota-numero").textContent = notaFinal;
+  $("nota-estrelas").textContent = "⭐".repeat(Math.max(1, Math.round(notaFinal / 20)));
+  $("nota-plateia").textContent =
+    `🗳️ Nota da plateia: ${mediaPlateia} (${notas.length} ${notas.length === 1 ? "voto" : "votos"}) • ` +
+    `Nota automática: ${votacao.notaAutomatica} • Nota final: ${notaFinal}! 🎉`;
+  soltarConfetes();
+  perfisCache = await db.perfis();
 }
 
 /* ---------- músicas ---------- */
@@ -1016,6 +1230,20 @@ async function terminarEVerNota() {
   pararPlayer();
   $("nota-cantor").innerHTML = cantores.map(c => `${fotoHtml(c, true)} ${esc(c.name)}`).join(" + ") +
     ` ${cantores.length > 1 ? "cantaram em dueto" : "cantou"} "${esc(tocando.musica)}"`;
+  $("nota-plateia").hidden = true;
+  if (salaSemNota) {
+    // Festa sem pontuação: só aplauso, sem nota, sem ranking, sem voto
+    $("nota-numero").textContent = "👏";
+    $("nota-estrelas").textContent = "🎤💚🦖";
+    $("nota-elogio").textContent = "Que show! A plateia adorou! 👏";
+    $("nota-detalhe").textContent = "Nesta festa ninguém recebe nota — o importante é cantar e se divertir. 🙈🎉";
+    dinoFala("Arrasou! Sem nota, só alegria! 🦖👏");
+    ultimaNota = null;
+    $("nota-compartilhar").hidden = true;
+    mostrarTela("tela-nota");
+    soltarConfetes();
+    return;
+  }
   if (fracao < 0.3) {
     // Parou cedo demais: sem pontos, sem confete
     $("nota-numero").textContent = "0";
@@ -1032,9 +1260,11 @@ async function terminarEVerNota() {
   // mas multiplicada pelo quanto da música foi cantado.
   const base = 70 + Math.floor(Math.random() * 31); // 70 a 100
   const nota = Math.max(10, Math.round(base * (0.35 + 0.65 * fracao)));
+  const performanceIds = {};
   try {
     for (const c of cantores) {
       const atualizado = await db.registrarNota(c, tocando.musica, tocando.artista, nota);
+      performanceIds[c.id] = atualizado.performanceId || null;
       if (eu && c.id === eu.id) { eu = atualizado; entrarSemTrocarTela(); }
     }
   } catch (erro) {
@@ -1052,6 +1282,7 @@ async function terminarEVerNota() {
   mostrarTela("tela-nota");
   animarNota(nota);
   soltarConfetes();
+  iniciarVotacaoPlateia(cantores, nota, performanceIds);
 }
 function entrarSemTrocarTela() {
   $("perfil-atual").innerHTML = `${fotoHtml(eu, true)} ${esc(eu.name)} <span class="pontos">⭐ ${eu.total_points || 0}</span>`;
@@ -1118,6 +1349,11 @@ async function atualizarFila() {
   ligarBotoesAdmin();
 }
 async function atualizarRanking() {
+  if (salaSemNota) {
+    $("podio").innerHTML = '<p class="vazio">🙈 Esta festa é sem nota: nada de ranking, só cantoria e alegria!</p>';
+    $("lista-ranking").innerHTML = "";
+    return;
+  }
   perfisCache = await db.perfis();
   let ordem, rotuloPontos = "pontos";
   if (rankingPeriodo === "geral") {
@@ -1377,8 +1613,8 @@ function ligarEventos() {
   $("btn-terminei").onclick = terminarEVerNota;
   $("btn-proxima").onclick = proximaDaFila;
   $("btn-voltar").onclick = () => { pararPlayer(); mostrarTela("tela-principal"); atualizarTudo(); };
-  $("btn-nota-proxima").onclick = proximaDaFila;
-  $("btn-nota-voltar").onclick = () => { mostrarTela("tela-principal"); atualizarTudo(); };
+  $("btn-nota-proxima").onclick = async () => { await finalizarVotacaoPlateia(); proximaDaFila(); };
+  $("btn-nota-voltar").onclick = async () => { await finalizarVotacaoPlateia(); mostrarTela("tela-principal"); atualizarTudo(); };
   // Setas do controle remoto / teclado: mover o foco entre botões
   document.addEventListener("keydown", evento => {
     if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(evento.key)) return;
@@ -1432,6 +1668,7 @@ function ligarInstalacao() {
   ligarModoDono();
   ligarInstalacao();
   ligarSalas();
+  ligarReacoes();
   ligarCompartilhar();
   atualizarBarraDono();
   await carregarPerfis();
