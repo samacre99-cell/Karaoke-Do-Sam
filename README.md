@@ -81,7 +81,7 @@ Abra o navegador da TV, digite o endereço do Karaokê, coloque em tela cheia e 
 
 - **Salas de festa com código:** toque em "Criar sala da festa", fale o código de 4 letras pra turma; quem digitar o código entra na mesma sala, com fila e mural só daquela festa. Sem código, todo mundo fica na sala geral.
 - **Dueto:** no palco, "Chamar dueto" escolhe outro perfil; a nota vai pros dois.
-- **Catálogo:** mais de 500 músicas em 9 categorias (Sertanejo, Pagode, Forró, Gospel, Anos 90, Românticas, MPB, Pop e Funk, Rock Nacional), com busca dentro do catálogo e busca livre de qualquer música.
+- **Catálogo:** 582 músicas em 10 categorias (Sertanejo, Pagode, Forró, Gospel, Anos 90, Românticas, MPB, Pop e Funk, Rock Nacional, Internacionais), com busca dentro do catálogo e busca livre de qualquer música.
 - **Ranking:** abas Geral, Top da semana e Top do mês.
 - **Compartilhar a nota:** na tela da nota, botão pra mandar no WhatsApp ou copiar o texto.
 
